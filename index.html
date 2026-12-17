@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<title>My Kids</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+:root{
+  --bg:var(--tg-theme-secondary-bg-color,#f2f3f7);--card:var(--tg-theme-bg-color,#fff);--text:var(--tg-theme-text-color,#151826);
+  --hint:var(--tg-theme-hint-color,#8a8fa3);--accent:var(--tg-theme-button-color,#ff5a7a);--accent-text:var(--tg-theme-button-text-color,#fff);
+  --link:var(--tg-theme-link-color,#3a7bff);--ok:#1fae6b;--warn:#f0a020;--bad:#e5484d;--r:18px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--text);font:15px/1.4 -apple-system,system-ui,"Segoe UI",Roboto,sans-serif}
+#app{max-width:640px;margin:0 auto;padding:12px 14px 96px}
+.hero{border-radius:24px;padding:18px;color:#fff;background:linear-gradient(135deg,#ff5a7a 0%,#ff9a4d 55%,#ffd36b 100%);box-shadow:0 8px 24px rgba(255,90,122,.25);margin-bottom:14px}
+.hero h1{margin:0;font-size:22px}.hero p{margin:4px 0 0;opacity:.92}
+.hero .pill{display:inline-block;margin-top:10px;padding:4px 10px;border-radius:99px;background:rgba(255,255,255,.25);font-size:13px}
+.card{background:var(--card);border-radius:var(--r);padding:14px;margin-bottom:12px;box-shadow:0 1px 3px rgba(0,0,0,.05)}
+.card h3{margin:0 0 8px;font-size:16px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:12px}
+.tile{background:var(--card);border-radius:var(--r);padding:14px 8px;text-align:center;cursor:pointer;position:relative;box-shadow:0 1px 3px rgba(0,0,0,.05);user-select:none}
+.tile:active{transform:scale(.97)}
+.tile .ic{font-size:28px;line-height:1}.tile .t{font-size:12.5px;margin-top:6px}
+.badge{position:absolute;top:6px;right:8px;min-width:20px;height:20px;padding:0 6px;border-radius:10px;background:var(--bad);color:#fff;font-size:12px;line-height:20px}
+.badge.ok{background:var(--ok)}
+.btn{display:block;width:100%;border:0;border-radius:14px;padding:13px;font-size:15px;font-weight:600;background:var(--accent);color:var(--accent-text);cursor:pointer;margin-top:8px}
+.btn.sec{background:rgba(127,127,127,.12);color:var(--text)}.btn.bad{background:var(--bad);color:#fff}.btn.ok{background:var(--ok);color:#fff}
+.btn:disabled{opacity:.5}
+.row{display:flex;gap:8px}.row>*{flex:1}
+.list .it{display:flex;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid rgba(127,127,127,.12)}
+.list .it:last-child{border-bottom:0}.it .grow{flex:1;min-width:0}.it .sub{color:var(--hint);font-size:13px}
+.it.click{cursor:pointer}
+.chip{display:inline-block;padding:3px 9px;border-radius:99px;font-size:12px;background:rgba(127,127,127,.12);margin:2px 4px 2px 0}
+.chip.ok{background:rgba(31,174,107,.15);color:var(--ok)}.chip.bad{background:rgba(229,72,77,.15);color:var(--bad)}.chip.warn{background:rgba(240,160,32,.18);color:#b9770b}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.chips .chip{cursor:pointer;padding:7px 12px;font-size:13.5px}.chips .chip.on{background:var(--accent);color:var(--accent-text)}
+label{display:block;font-size:13px;color:var(--hint);margin:10px 0 4px}
+input,textarea,select{width:100%;border:1px solid rgba(127,127,127,.25);border-radius:12px;padding:11px;font:inherit;background:var(--card);color:var(--text)}
+textarea{min-height:80px;resize:vertical}
+.muted{color:var(--hint);font-size:13px}.big{font-size:28px;font-weight:700}
+.html{white-space:pre-wrap;word-wrap:break-word}
+.status{display:flex;align-items:center;gap:12px}.dot{width:12px;height:12px;border-radius:50%;background:var(--hint)}.dot.on{background:var(--ok);box-shadow:0 0 0 6px rgba(31,174,107,.18)}
+.thumbs{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}.thumbs img{width:64px;height:64px;object-fit:cover;border-radius:10px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:rgba(20,22,30,.92);color:#fff;padding:11px 16px;border-radius:14px;max-width:90%;z-index:50;font-size:14px}
+.loader{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.12);z-index:40}
+.spin{width:38px;height:38px;border-radius:50%;border:4px solid rgba(255,255,255,.5);border-top-color:var(--accent);animation:s .8s linear infinite}
+@keyframes s{to{transform:rotate(360deg)}}
+.back{display:inline-block;color:var(--link);margin:2px 0 10px;cursor:pointer}
+.title{font-size:20px;font-weight:700;margin:0 0 12px}
+table{width:100%;border-collapse:collapse;font-size:13.5px}td,th{padding:7px 4px;border-bottom:1px solid rgba(127,127,127,.12);text-align:left}th{color:var(--hint);font-weight:500}
+.num{text-align:right}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+// Адрес сервера (веб-приложение Apps Script бота)
+var API = 'https://script.google.com/macros/s/AKfycby-BRdaA6EsMN-N_9EDUDfEjaDjIOzdGvCJprmT7c8m2zCiJzCMBWMCJL-1GdgWFVIz/exec';
+var tg = window.Telegram && Telegram.WebApp; if (tg) { tg.ready(); tg.expand(); }
+var S = { home: null, stack: [] };
+var $app = document.getElementById('app');
+
+// ---------- основа ----------
+function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+function safeHtml(h) { return String(h || '').replace(/<(?!\/?(b|i|u|code)>)[^>]*>/g, ''); } // текст с сервера уже экранирован, оставляем только b/i/u/code
+function toast(t) { var d = document.createElement('div'); d.className = 'toast'; d.textContent = t; document.body.appendChild(d); setTimeout(function () { d.remove(); }, 3800); }
+var loadN = 0;
+function loading(on) {
+  loadN += on ? 1 : -1; var l = document.getElementById('ld');
+  if (loadN > 0 && !l) { l = document.createElement('div'); l.id = 'ld'; l.className = 'loader'; l.innerHTML = '<div class="spin"></div>'; document.body.appendChild(l); }
+  if (loadN <= 0 && l) { l.remove(); loadN = 0; }
+}
+function haptic(t) { try { tg.HapticFeedback.notificationOccurred(t); } catch (e) {} }
+function api(name, params) {
+  var body = Object.assign({ api: name, initData: tg ? tg.initData : '' }, params || {});
+  loading(true);
+  return fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body) })
+    .then(function (r) { return r.json(); })
+    .catch(function () { return { ok: false, error: 'Нет связи с сервером. Проверьте интернет.' }; })
+    .then(function (r) { loading(false); if (!r.ok && r.error) { toast(r.error); haptic('error'); } return r; });
+}
+function done(r, back) { if (r.ok) { haptic('success'); if (r.text) toast(r.text); if (back) go(-1); } return r; }
+function confirmBox(text, cb) { if (tg && tg.showConfirm) tg.showConfirm(text, function (ok) { if (ok) cb(); }); else if (confirm(text)) cb(); }
+
+// навигация
+function show(fn, args) { S.stack.push({ fn: fn, args: args || [] }); render(); }
+function go(n) { if (n < 0) S.stack.pop(); render(); }
+function render() {
+  var top = S.stack[S.stack.length - 1];
+  window.scrollTo(0, 0);
+  if (tg && tg.BackButton) { if (S.stack.length > 1) tg.BackButton.show(); else tg.BackButton.hide(); }
+  top.fn.apply(null, top.args);
+}
+if (tg && tg.BackButton) tg.BackButton.onClick(function () { go(-1); });
+function page(title, html) { $app.innerHTML = (S.stack.length > 1 ? '<div class="back" onclick="go(-1)">‹ Назад</div>' : '') + (title ? '<div class="title">' + esc(title) + '</div>' : '') + html; }
+function reload() { render(); }
+
+// ---------- фото, файлы, геолокация ----------
+function pickFiles(accept, multiple, capture) {
+  return new Promise(function (res) {
+    var i = document.createElement('input'); i.type = 'file'; i.accept = accept; if (multiple) i.multiple = true; if (capture) i.setAttribute('capture', capture);
+    i.onchange = function () { res(Array.prototype.slice.call(i.files || [])); }; i.click();
+  });
+}
+function compress(file, max) {
+  max = max || 1280;
+  return new Promise(function (res) {
+    var fr = new FileReader();
+    fr.onload = function () {
+      var img = new Image();
+      img.onload = function () {
+        var k = Math.min(1, max / Math.max(img.width, img.height)), c = document.createElement('canvas');
+        c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+        c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); res(c.toDataURL('image/jpeg', .75));
+      };
+      img.onerror = function () { res(null); }; img.src = fr.result;
+    };
+    fr.readAsDataURL(file);
+  });
+}
+function readFile(file) { return new Promise(function (res) { var fr = new FileReader(); fr.onload = function () { res({ name: file.name, data: fr.result }); }; fr.readAsDataURL(file); }); }
+function getGeo() {
+  return new Promise(function (res) {
+    var tried = false;
+    function viaTg() {
+      var lm = tg && tg.LocationManager;
+      if (!lm || !lm.init) return res(null);
+      lm.init(function () { if (!lm.isLocationAvailable) return res(null); lm.getLocation(function (d) { res(d ? { lat: d.latitude, lng: d.longitude } : null); }); });
+    }
+    if (!navigator.geolocation) return viaTg();
+    navigator.geolocation.getCurrentPosition(function (p) { res({ lat: p.coords.latitude, lng: p.coords.longitude }); },
+      function () { if (!tried) { tried = true; viaTg(); } }, { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 });
+  });
+}
+// блок «фото»: держит массив сжатых снимков
+function photoBox(id, label, max) {
+  window['P_' + id] = [];
+  return '<label>' + esc(label) + '</label><div class="row"><button class="btn sec" onclick="addPhotos(\'' + id + '\',' + (max || 10) + ')">📷 Добавить фото</button></div><div class="thumbs" id="th_' + id + '"></div>';
+}
+function addPhotos(id, max) {
+  pickFiles('image/*', true).then(function (fs) {
+    var arr = window['P_' + id];
+    Promise.all(fs.slice(0, max - arr.length).map(function (f) { return compress(f); })).then(function (list) {
+      list.filter(Boolean).forEach(function (d) { arr.push(d); });
+      document.getElementById('th_' + id).innerHTML = arr.map(function (d) { return '<img src="' + d + '">'; }).join('');
+    });
+  });
+}
+function val(id) { var e = document.getElementById(id); return e ? e.value.trim() : ''; }
+function chips(name, opts, on) { // одиночный выбор
+  window['C_' + name] = on || '';
+  return '<div class="chips" id="ch_' + name + '">' + opts.map(function (o) {
+    return '<span class="chip' + (o[0] === on ? ' on' : '') + '" onclick="pickChip(\'' + name + '\',this,\'' + o[0] + '\')">' + esc(o[1]) + '</span>';
+  }).join('') + '</div>';
+}
+function pickChip(name, el, v) { window['C_' + name] = v; Array.prototype.forEach.call(el.parentNode.children, function (c) { c.classList.remove('on'); }); el.classList.add('on'); }
+function multi(name, opts) { window['M_' + name] = {}; return '<div class="chips">' + opts.map(function (o) { return '<span class="chip" onclick="toggleM(\'' + name + '\',this,\'' + o[0] + '\')">' + esc(o[1]) + '</span>'; }).join('') + '</div>'; }
+function toggleM(name, el, v) { var m = window['M_' + name]; m[v] = !m[v]; el.classList.toggle('on', m[v]); }
+function multiVals(name) { var m = window['M_' + name] || {}; return Object.keys(m).filter(function (k) { return m[k]; }); }
+function tile(ic, t, onclick, badge, ok) { return '<div class="tile" onclick="' + onclick + '"><div class="ic">' + ic + '</div><div class="t">' + esc(t) + '</div>' + (badge ? '<span class="badge' + (ok ? ' ok' : '') + '">' + esc(badge) + '</span>' : '') + '</div>'; }
+function htmlScreen(title, apiName, params) { api(apiName, params).then(function (r) { page(title, r.ok ? '<div class="card html">' + safeHtml(r.html) + '</div>' : ''); }); }
+function money(n) { return String(Math.round(n || 0)).replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + ' ₸'; }
+
+// ---------- главный экран ----------
+function home() {
+  api('home').then(function (r) {
+    if (!r.ok) { page('', '<div class="card"><h3>My Kids</h3><p>' + esc(r.error || 'Нет доступа.') + '</p>' + (r.noaccess ? '<p class="muted">Откройте бота, нажмите /start и отправьте личный код от старшего или арт-менеджера.</p>' : '') + '</div>'); return; }
+    S.home = r;
+    var h = '<div class="hero"><h1>Привет, ' + esc(String(r.name).split(' ').slice(-1)[0] || r.name) + '!</h1><p>' + esc(r.name) + '</p><span class="pill">' + esc(r.role) + (r.park ? ' · ' + esc(r.park) : '') + '</span></div>';
+    if (r.role === 'аниматор') h += homeAnim(r);
+    else if (r.role === 'старший') h += homeSenior(r);
+    else if (r.role === 'УМ') h += '<div class="grid">' + tile('📊', 'Отчёт парка сегодня', "show(scrHtml,['Отчёт за сегодня','park_today'])") + tile('📅', 'Отчёты за 7 дней', "show(scrHtml,['За 7 дней','park_week'])") +
+      tile('✉️', 'Написать арт-менеджеру', 'show(scrWrite)') + tile('📚', 'Материалы', 'show(scrMaterials)') + '</div>';
+    else h += homeAdmin(r);
+    page('', h);
+  });
+}
+function homeAnim(r) {
+  var h = '<div class="card"><div class="status"><div class="dot' + (r.open ? ' on' : '') + '"></div><div class="grow"><b>' + (r.open ? 'Смена открыта' : 'Смена закрыта') + '</b><div class="muted">' +
+    (r.open ? 'с ' + esc(r.open.since.slice(-5)) + ', ' + esc(r.open.park) : r.shifts.length ? 'Ближайшая: ' + esc(r.shifts[0].label) + ', с ' + esc(r.shifts[0].time) : 'Смен в графике нет') + '</div></div></div>' +
+    (r.open ? '<button class="btn bad" onclick="closeShift()">Закрыть смену</button>' : '<button class="btn" onclick="show(scrOpen)">📷 Открыть смену</button>') + '</div>';
+  h += '<div class="card"><div class="muted">' + esc(r.month.name) + '</div><div class="row"><div><div class="big">' + esc(r.month.hours) + ' ч</div><div class="muted">смен: ' + r.month.shifts + '</div></div>' +
+    '<div style="text-align:right"><div class="big">' + (r.month.rate ? money(r.month.sum) : '—') + '</div><div class="muted">' + (r.month.rate ? r.month.rate + ' ₸ в час' : 'ставка ещё не задана') + '</div></div></div></div>';
+  h += '<div class="grid">' + tile('📅', 'Мой график', 'show(scrMyShifts)', r.swaps || '') + tile('💰', 'Зарплата', 'show(scrMyPay)') +
+    tile('🎓', 'Обучение', 'show(scrLearn)', r.learn.all ? r.learn.done + '/' + r.learn.all : '', r.learn.done === r.learn.all) +
+    tile('🗂', 'Афиши', 'show(scrAfisha)') + tile('📚', 'Материалы', 'show(scrMaterials)') + tile('🚨', 'Срочно', 'show(scrUrgent)') +
+    (r.poll ? tile('📋', 'Опрос', 'show(scrPoll)', '1') : '') + '</div>';
+  return h;
+}
+function homeSenior(r) {
+  return '<div class="grid">' + tile('📝', 'Отчёт за день', 'show(scrReport)', r.reportDone ? '✓' : '', r.reportDone) +
+    tile('🟢', 'Кто на смене', 'show(scrNow)', r.now || '', true) + tile('🔔', 'Заявки аниматоров', 'show(scrApprovals)', r.pending || '') +
+    tile('📅', 'График смен', 'show(scrGraph,[0])') + tile('🎭', 'Штат аниматоров', 'show(scrAnims,[])') + tile('⏱', 'Часы аниматоров', 'show(scrPay,[""])') +
+    tile('📦', 'Ревизия', 'show(scrRevision)') + tile('✅', 'Чек-лист', 'show(scrCheck)') + tile('🧰', 'Реквизит', 'show(scrProps)') +
+    tile('🗂', 'Афиши', 'show(scrAfisha)') + tile('✉️', 'Арт-менеджеру', 'show(scrWrite)') + tile('🚨', 'Срочно', 'show(scrUrgent)') +
+    tile('📚', 'Материалы', 'show(scrMaterials)') + tile('📍', r.place ? 'Место парка' : 'Задать место', 'show(scrPlace)', r.place ? '' : '!') + '</div>';
+}
+function homeAdmin(r) {
+  return '<div class="card row"><div><div class="big">' + r.now + '</div><div class="muted">на смене сейчас</div></div><div><div class="big">' + r.missing + '</div><div class="muted">не сдали отчёт</div></div><div><div class="big">' + r.pending + '</div><div class="muted">ждут решения</div></div></div>' +
+    '<div class="grid">' + tile('🏢', 'Парки', 'show(scrParks)') + tile('🟢', 'Кто на смене', 'show(scrNow)', r.now || '', true) + tile('🔔', 'Замены и обмены', 'show(scrApprovals)', r.pending || '') +
+    tile('💰', 'Зарплата', 'show(scrPay,[""])') + tile('📊', 'Сводка', "show(scrHtml,['Сводка','summary'])") + tile('⏳', 'Кто не сдал', "show(scrHtml,['Кто не сдал','missing'])", r.missing || '') +
+    tile('📈', 'KPI и афиши', "show(scrHtml,['KPI за 7 дней','kpi'])") + tile('👥', 'Сотрудники', 'show(scrStaff)') + tile('🔑', 'Новый код', 'show(scrNewCode)') +
+    tile('📢', 'Рассылка', 'show(scrBroadcast)') + tile('🗂', 'Файлы афиш', 'show(scrAfiFiles)') + tile('🧰', 'Заявки реквизита', 'show(scrReqs)', r.reqs || '') +
+    tile('📋', 'Итоги опроса', "show(scrHtml,['Опрос','poll_sum'])") + tile('📚', 'Материалы', 'show(scrMaterials)') + '</div>';
+}
+function scrHtml(title, apiName, params) { htmlScreen(title, apiName, params); }
+
+// ---------- аниматор ----------
+function scrOpen() {
+  page('Открыть смену', '<div class="card"><p>Сделайте фото с рабочего места. Смена откроется, только если вы в парке: приложение проверит геолокацию.</p>' +
+    '<button class="btn sec" onclick="takeOpenPhoto()">📷 Сделать фото</button><div class="thumbs" id="op_th"></div><button class="btn" id="op_go" disabled onclick="doOpen()">Открыть смену</button></div>');
+  window.OP = null;
+}
+function takeOpenPhoto() { pickFiles('image/*', false, 'user').then(function (f) { if (!f[0]) return; compress(f[0]).then(function (d) { window.OP = d; document.getElementById('op_th').innerHTML = '<img src="' + d + '">'; document.getElementById('op_go').disabled = !d; }); }); }
+function doOpen() {
+  loading(true);
+  getGeo().then(function (g) {
+    loading(false);
+    if (!g) { toast('Не удалось определить место. Разрешите доступ к геолокации для Telegram.'); return; }
+    api('shift_open', { lat: g.lat, lng: g.lng, photo: window.OP }).then(function (r) { if (r.ok) { haptic('success'); toast('Смена открыта. Хорошей смены!'); S.stack = [S.stack[0]]; render(); } });
+  });
+}
+function closeShift() {
+  confirmBox('Закрыть смену сейчас?', function () {
+    loading(true);
+    getGeo().then(function (g) { loading(false); g = g || {}; api('shift_close', { lat: g.lat, lng: g.lng }).then(function (r) { if (r.ok) { haptic('success'); toast('Смена закрыта: ' + r.hours + ' ч.'); render(); } }); });
+  });
+}
+function scrMyShifts() {
+  api('my_shifts').then(function (r) {
+    if (!r.ok) return;
+    window.MS = r;
+    var h = '<div class="card list"><h3>Мои смены</h3>' + (r.list.length ? r.list.map(function (s) {
+      return '<div class="it"><div class="grow"><b>' + esc(s.label) + '</b><div class="sub">с ' + esc(s.time) + ', ' + esc(s.park) + '</div></div>' +
+        '<span class="chip" onclick="show(scrCant,[' + s.row + '])">🙋 Не смогу</span><span class="chip" onclick="swapOffer(' + s.row + ')">🔁 Отдать</span></div>';
+    }).join('') : '<p class="muted">Смен впереди нет.</p>') + '</div>';
+    if (r.swaps.length) h += '<div class="card list"><h3>Можно взять смену</h3>' + r.swaps.map(function (o) {
+      return '<div class="it"><div class="grow"><b>' + esc(o.label) + ', с ' + esc(o.time) + '</b><div class="sub">отдаёт ' + esc(o.from) + '</div></div><button class="btn" style="width:auto;margin:0;padding:9px 14px" onclick="swapTake(\'' + o.id + '\')">Возьму</button></div>';
+    }).join('') + '</div>';
+    if (r.mySwaps.length) h += '<div class="card list"><h3>Мои предложения обмена</h3>' + r.mySwaps.map(function (o) {
+      return '<div class="it"><div class="grow">' + esc(o.label) + ', с ' + esc(o.time) + '<div class="sub">' + esc(o.status) + (o.to ? ': ' + esc(o.to) : '') + '</div></div><span class="chip bad" onclick="swapCancel(\'' + o.id + '\')">Отменить</span></div>';
+    }).join('') + '</div>';
+    if (r.reqs.length) h += '<div class="card list"><h3>Мои заявки на замену</h3>' + r.reqs.map(function (q) {
+      return '<div class="it"><div class="grow">' + esc(q.label) + ', с ' + esc(q.time) + '<div class="sub">' + (q.replace ? 'замена: ' + esc(q.replace) + ' · ' : '') + esc(q.status) + '</div></div></div>';
+    }).join('') + '</div>';
+    page('Мой график', h);
+  });
+}
+function scrCant(row) {
+  var s = MS.list.filter(function (x) { return x.row === row; })[0];
+  page('Не смогу выйти', '<div class="card"><b>' + esc(s.label) + ', с ' + esc(s.time) + '</b><label>Причина</label><textarea id="c_reason" placeholder="Например: заболел(а)"></textarea>' +
+    '<label>Кто заменит</label><select id="c_rep"><option value="">Замену не нашёл(ла)</option>' + MS.free.map(function (a) { return '<option value="' + esc(a.id) + '">' + esc(a.name) + '</option>'; }).join('') + '</select>' +
+    '<p class="muted">Если указать замену, старший подтвердит её, и смена перейдёт к этому человеку. Без замены смена снимается сразу, а старший получает сообщение.</p>' +
+    '<button class="btn" onclick="sendCant(' + row + ')">Отправить</button></div>');
+}
+function sendCant(row) { api('cant', { row: row, reason: val('c_reason'), replace: val('c_rep') }).then(function (r) { done(r, true); }); }
+function swapOffer(row) { confirmBox('Предложить эту смену другим аниматорам парка?', function () { api('swap_offer', { row: row }).then(function (r) { done(r); reload(); }); }); }
+function swapTake(id) { api('swap_take', { id: id }).then(function (r) { done(r); reload(); }); }
+function swapCancel(id) { api('swap_cancel', { id: id }).then(function (r) { done(r); reload(); }); }
+function scrMyPay(month) {
+  api('my_pay', { month: month || '' }).then(function (r) {
+    if (!r.ok) return;
+    page('Зарплата', '<div class="card"><div class="muted">' + esc(r.name) + (r.rateName ? ' · ' + esc(r.rateName) : '') + '</div><div class="row"><div><div class="big">' + r.hours + ' ч</div><div class="muted">смен: ' + r.shifts + '</div></div><div style="text-align:right"><div class="big">' + (r.rate ? money(r.sum) : '—') + '</div><div class="muted">' + (r.rate ? r.rate + ' ₸ в час' : 'ставка ещё не задана') + '</div></div></div>' +
+      monthSwitch('scrMyPay', r.month) + '</div><div class="card"><table><tr><th>Дата</th><th>Время</th><th class="num">Часы</th></tr>' +
+      (r.days.length ? r.days.map(function (d) { return '<tr><td>' + esc(d.date.slice(0, 5)) + '</td><td>' + esc(d.from) + '–' + esc(d.to) + '</td><td class="num">' + d.hours + '</td></tr>'; }).join('') : '<tr><td colspan="3" class="muted">Закрытых смен в этом месяце нет.</td></tr>') +
+      '</table><p class="muted">Часы считаются от открытия до закрытия смены в приложении.</p></div>');
+  });
+}
+function monthShift(m, k) { var p = m.split('.'), mm = Number(p[0]) - 1 + k, y = Number(p[1]) + Math.floor(mm / 12); mm = ((mm % 12) + 12) % 12; return (mm < 9 ? '0' : '') + (mm + 1) + '.' + y; }
+function monthSwitch(fn, m) { return '<div class="row" style="margin-top:8px"><button class="btn sec" onclick="S.stack.pop();show(' + fn + ',[\'' + monthShift(m, -1) + '\'])">‹ Прошлый месяц</button><button class="btn sec" onclick="S.stack.pop();show(' + fn + ',[\'' + monthShift(m, 1) + '\'])">Следующий ›</button></div>'; }
+function scrLearn() {
+  api('learn').then(function (r) {
+    if (!r.ok) return;
+    page('Обучение', (r.join ? '<div class="card"><p>Материалы лежат в закрытой группе. Сначала вступите в неё.</p><button class="btn" onclick="openLink(\'' + esc(r.join) + '\')">Вступить в группу</button></div>' : '') +
+      '<div class="card list">' + (r.items.length ? r.items.map(function (it) { return '<div class="it click" onclick="learnOpen(' + it.i + ')"><div>' + (it.done ? '✅' : '📖') + '</div><div class="grow">' + esc(it.text) + '</div></div>'; }).join('') : '<p class="muted">Обязательных материалов пока нет.</p>') + '</div>');
+  });
+}
+function learnOpen(i) { api('learn_open', { i: i }).then(function (r) { if (r.join) return openLink(r.join); if (r.ok) { openLink(r.url); setTimeout(reload, 600); } }); }
+function openLink(url) { if (!url) return; if (tg && /^https:\/\/t\.me\//.test(url)) tg.openTelegramLink(url); else if (tg) tg.openLink(url); else window.open(url); }
+function scrPoll() {
+  page('Анонимный опрос', '<div class="card"><p>Как вам работается в парке? Имя и Telegram не сохраняются.</p>' + chips('score', [['1', '1 😞'], ['2', '2'], ['3', '3'], ['4', '4'], ['5', '5 😍']]) +
+    '<label>Что мешает или что улучшить (по желанию)</label><textarea id="p_note"></textarea><button class="btn" onclick="sendPoll()">Отправить</button></div>');
+}
+function sendPoll() { api('poll_vote', { score: window.C_score, note: val('p_note') }).then(function (r) { done(r, true); }); }
+
+// ---------- общее для аниматора и старшего ----------
+function scrAfisha() {
+  api('afisha').then(function (r) {
+    if (!r.ok) return;
+    page('Афиши', '<div class="card list">' + (r.files.length ? r.files.map(function (f) { return '<div class="it"><div>🗂</div><div class="grow">' + esc(f.name) + '<div class="sub">' + esc(f.month) + '</div></div></div>'; }).join('') +
+      '<button class="btn" onclick="api(\'afisha_send\').then(function(r){done(r)})">Прислать файл в чат</button>' : '<p class="muted">Файл афиш на ' + esc(r.month) + ' ещё не загружен.</p>') + '</div>');
+  });
+}
+function scrMaterials() {
+  api('materials').then(function (r) {
+    if (!r.ok) return;
+    if (r.join) return page('Материалы', '<div class="card"><p>Материалы лежат в закрытой группе «онимэйторы». Вступите в неё, потом нажмите «Проверить».</p><button class="btn" onclick="openLink(\'' + esc(r.join) + '\')">Вступить в группу</button><button class="btn sec" onclick="api(\'join_check\').then(reload)">Проверить</button></div>');
+    var secs = {}; r.rows.forEach(function (x) { (secs[x.sec] = secs[x.sec] || []).push(x); });
+    page('Материалы', Object.keys(secs).map(function (s) {
+      return '<div class="card list"><h3>' + esc(s) + '</h3>' + secs[s].map(function (x) { return '<div class="it click" onclick="openLink(\'' + esc(x.url) + '\')"><div class="grow">' + esc(x.text) + (x.sub ? '<div class="sub">' + esc(x.sub) + '</div>' : '') + '</div><div>›</div></div>'; }).join('') + '</div>';
+    }).join('') || '<div class="card muted">Материалов пока нет.</div>');
+  });
+}
+function scrUrgent() {
+  page('🚨 Срочно', '<div class="card"><p>Сообщение сразу уйдёт админам. Опишите, что случилось, и при необходимости добавьте фото.</p><textarea id="u_text" placeholder="Что случилось"></textarea>' + photoBox('urg', 'Фото') +
+    '<button class="btn bad" onclick="sendUrgent()">Отправить срочно</button></div>');
+}
+function sendUrgent() { api('urgent', { text: val('u_text'), photos: P_urg }).then(function (r) { done(r, true); }); }
+function scrWrite() {
+  page('Написать арт-менеджеру', '<div class="card"><textarea id="w_text" placeholder="Сообщение"></textarea><button class="btn" onclick="api(\'write_admin\',{text:val(\'w_text\')}).then(function(r){done(r,true)})">Отправить</button><p class="muted">Ответ придёт в чат с ботом.</p></div>');
+}
+
+// ---------- старший ----------
+function scrReport() {
+  api('report_form').then(function (r) {
+    if (!r.ok) return;
+    window.RF = r;
+    var h = (r.already ? '<div class="card"><span class="chip ok">Отчёт за ' + esc(r.date) + ' уже сдан</span><p class="muted">Можно отправить исправленный: в таблице учитывается последний.</p></div>' : '') +
+      '<div class="card"><div class="muted">' + esc(r.park) + ' · отчёт за ' + esc(r.date) + '</div>';
+    r.fields.forEach(function (f) {
+      if (f.type === 'shift') return;
+      h += '<label>' + esc(f.title) + '</label>' + (f.type === 'num' ? '<input id="rf_' + f.key + '" inputmode="numeric" placeholder="0"' + (f.key === 'afisha' ? ' oninput="renderAfi()"' : '') + '>' : '<textarea id="rf_' + f.key + '" placeholder="' + esc(f.q) + '" style="min-height:56px"></textarea>');
+      if (f.key === 'afisha' && r.details) h += '<div id="afi_box"></div>';
+    });
+    h += '</div><div class="card"><h3>Кто на смене ' + esc(r.tomorrow) + '</h3>' + (r.anims.length ? r.anims.map(function (a) {
+      return '<div class="it" style="display:flex;gap:8px;align-items:center;padding:6px 0"><span class="chip' + (a.time ? ' on' : '') + '" style="cursor:pointer;flex:1;padding:9px" onclick="this.classList.toggle(\'on\')" data-id="' + esc(a.id) + '">' + esc(a.name) + '</span><input class="rt" data-id="' + esc(a.id) + '" value="' + esc(a.time) + '" placeholder="10:00" style="width:90px"></div>';
+    }).join('') : '<textarea id="rf_animTomorrow" placeholder="Кто завтра на смене"></textarea>') + '</div>' +
+      '<div class="card">' + photoBox('rep', 'Фото с афиш (по желанию)') + '<button class="btn" onclick="sendReport()">Отправить отчёт</button></div>';
+    page('Отчёт за день', h);
+  });
+}
+function renderAfi() {
+  var box = document.getElementById('afi_box'); if (!box) return;
+  var n = Math.min(Number(val('rf_afisha')) || 0, RF.maxDetails), old = box.querySelectorAll('.afi').length;
+  if (n === old) return;
+  var keep = Array.prototype.map.call(box.querySelectorAll('.afi'), function (d) { return [d.querySelector('.an').value, d.querySelector('.at').value, d.querySelector('.ak').value]; });
+  var h = ''; for (var i = 0; i < n; i++) { var k = keep[i] || ['', '', '']; h += '<div class="afi row" style="margin-top:6px"><input class="an" placeholder="Афиша ' + (i + 1) + '" value="' + esc(k[0]) + '" style="flex:2"><input class="at" placeholder="16:00" value="' + esc(k[1]) + '"><input class="ak" inputmode="numeric" placeholder="детей" value="' + esc(k[2]) + '"></div>'; }
+  box.innerHTML = h;
+}
+function sendReport() {
+  var data = {};
+  RF.fields.forEach(function (f) { if (f.type !== 'shift') data[f.key] = val('rf_' + f.key); });
+  if (!RF.anims.length) data.animTomorrow = val('rf_animTomorrow');
+  var afi = Array.prototype.map.call(document.querySelectorAll('#afi_box .afi'), function (d) { return { name: d.querySelector('.an').value, time: d.querySelector('.at').value, kids: d.querySelector('.ak').value }; });
+  var tomorrow = [];
+  document.querySelectorAll('.chip[data-id]').forEach(function (c) { if (c.classList.contains('on')) tomorrow.push({ animId: c.getAttribute('data-id'), time: document.querySelector('.rt[data-id="' + c.getAttribute('data-id') + '"]').value }); });
+  confirmBox('Отправить отчёт за ' + RF.date + '?', function () { api('report_send', { data: data, afishaList: afi, tomorrow: tomorrow, photos: P_rep }).then(function (r) { done(r, true); }); });
+}
+function scrNow() {
+  api('now').then(function (r) {
+    if (!r.ok) return;
+    page('Кто на смене', '<div class="card list">' + (r.list.length ? r.list.map(function (x) {
+      return '<div class="it"><div class="dot on"></div><div class="grow"><b>' + esc(x.name) + '</b><div class="sub">' + esc(x.park) + ' · с ' + esc(x.since) + (x.plan && x.plan !== 'вне графика' ? ' (по графику ' + esc(x.plan) + ')' : ' · вне графика') + '</div></div>' +
+        (/^https:/.test(x.photo) ? '<span class="chip" onclick="openLink(\'' + esc(x.photo) + '\')">Фото</span>' : '') + '</div>';
+    }).join('') : '<p class="muted">Сейчас никто не открыл смену.</p>') + '</div>');
+  });
+}
+function scrApprovals() {
+  api('approvals').then(function (r) {
+    if (!r.ok) return;
+    window.AP = r;
+    var h = '<div class="card list"><h3>Не смогут выйти</h3>' + (r.reqs.length ? r.reqs.map(function (q) {
+      return '<div class="it" style="display:block"><b>' + esc(q.name) + '</b> · ' + esc(q.park) + '<div class="sub">' + esc(q.label) + ', с ' + esc(q.time) + ' · ' + esc(q.reason) + '</div>' +
+        '<label>Кто выйдет вместо</label><select id="ap_' + q.req + '"><option value="">Без замены</option>' + q.free.map(function (a) { return '<option value="' + esc(a.id) + '"' + (a.id === q.replaceId ? ' selected' : '') + '>' + esc(a.name) + '</option>'; }).join('') + '</select>' +
+        '<div class="row"><button class="btn ok" onclick="decideReq(' + q.req + ',1)">Подтвердить</button><button class="btn sec" onclick="decideReq(' + q.req + ',0)">Отклонить</button></div></div>';
+    }).join('') : '<p class="muted">Заявок нет.</p>') + '</div>';
+    h += '<div class="card list"><h3>Обмен сменами</h3>' + (r.swaps.length ? r.swaps.map(function (o) {
+      return '<div class="it" style="display:block"><b>' + esc(o.from) + ' → ' + esc(o.to) + '</b><div class="sub">' + esc(o.park) + ' · ' + esc(o.label) + ', с ' + esc(o.time) + '</div>' +
+        '<div class="row"><button class="btn ok" onclick="decideSwap(\'' + o.id + '\',1)">Подтвердить</button><button class="btn sec" onclick="decideSwap(\'' + o.id + '\',0)">Отклонить</button></div></div>';
+    }).join('') : '<p class="muted">Обменов на подтверждение нет.</p>') + '</div>';
+    page('Заявки аниматоров', h);
+  });
+}
+function decideReq(id, yes) { api('decide_req', { req: id, yes: !!yes, replace: val('ap_' + id) }).then(function (r) { done(r); reload(); }); }
+function decideSwap(id, yes) { api('decide_swap', { id: id, yes: !!yes }).then(function (r) { done(r); reload(); }); }
+function scrGraph(week, pi) {
+  api('graph', { week: week, pi: pi }).then(function (r) {
+    if (!r.ok) return;
+    window.GR = r;
+    var me = S.home.role === 'старший';
+    page('График · ' + r.park, r.days.map(function (d, i) {
+      return '<div class="card' + (me ? ' click' : '') + '"' + (me ? ' onclick="show(scrDay,[' + i + '])"' : '') + '><div class="row"><b>' + esc(d.label) + '</b><span class="muted" style="text-align:right">' + (d.list.length ? d.list.length + ' чел.' : 'пусто') + (me ? ' ›' : '') + '</span></div>' +
+        (d.list.length ? '<div>' + d.list.map(function (x) { return '<span class="chip">' + esc(x.name) + ' · ' + esc(x.time) + '</span>'; }).join('') + '</div>' : '') + '</div>';
+    }).join('') + '<div class="row">' + (week > 0 ? '<button class="btn sec" onclick="S.stack.pop();show(scrGraph,[' + (week - 1) + (pi != null ? ',' + pi : '') + '])">‹ Раньше</button>' : '') +
+      (week < 3 ? '<button class="btn sec" onclick="S.stack.pop();show(scrGraph,[' + (week + 1) + (pi != null ? ',' + pi : '') + '])">Дальше ›</button>' : '') + '</div>');
+  });
+}
+function scrDay(i) {
+  var d = GR.days[i], cur = {}; d.list.forEach(function (x) { cur[x.animId] = x.time; });
+  page(d.label, '<div class="card"><p class="muted">Отметьте, кто выходит, и время. Аниматоры получат уведомление, снятые получат отмену.</p>' + GR.anims.map(function (a) {
+    return '<div style="display:flex;gap:8px;align-items:center;padding:6px 0"><span class="chip' + (cur[a.id] ? ' on' : '') + '" style="cursor:pointer;flex:1;padding:9px" onclick="this.classList.toggle(\'on\')" data-id="' + esc(a.id) + '">' + esc(a.name) + '</span><input class="rt" data-id="' + esc(a.id) + '" value="' + esc(cur[a.id] || '') + '" placeholder="10:00" style="width:90px"></div>';
+  }).join('') + '<button class="btn" onclick="saveDay(\'' + d.date + '\')">Сохранить</button></div>');
+}
+function saveDay(date) {
+  var list = [];
+  document.querySelectorAll('.chip[data-id]').forEach(function (c) { if (c.classList.contains('on')) list.push({ animId: c.getAttribute('data-id'), time: document.querySelector('.rt[data-id="' + c.getAttribute('data-id') + '"]').value }); });
+  api('graph_save', { date: date, list: list }).then(function (r) { done(r, true); });
+}
+function scrAnims(pi) {
+  api('anims', { pi: pi }).then(function (r) {
+    if (!r.ok) return;
+    window.AN = r;
+    var adm = S.home.role === 'админ';
+    page('Аниматоры · ' + r.park, '<div class="card list">' + (r.list.length ? r.list.map(function (a, i) {
+      return '<div class="it click" onclick="show(scrAnim,[' + i + '])"><div class="grow"><b>' + esc(a.name) + '</b><div class="sub">' + esc(a.rate) + ' · ' + esc(a.phone) + '</div></div>' +
+        (a.inBot ? '<span class="chip ok">в боте</span>' : a.code ? '<span class="chip warn">код выдан</span>' : '<span class="chip">нет в боте</span>') + '</div>';
+    }).join('') : '<p class="muted">В штате пока никого.</p>') + '</div>' +
+      '<button class="btn" onclick="show(scrAnimAdd)">➕ Добавить аниматора</button>' +
+      (adm ? '<button class="btn sec" onclick="show(scrAnimMsg,[\'\',' + r.pi + '])">✉️ Написать всем аниматорам парка</button><button class="btn sec" onclick="show(scrGraph,[0,' + r.pi + '])">📅 График парка</button>' : ''));
+  });
+}
+function scrAnim(i) {
+  var a = AN.list[i], adm = S.home.role === 'админ';
+  page(a.name, '<div class="card"><div class="muted">' + esc(AN.park) + '</div><p>' + esc(a.rate) + '<br>' + esc(a.phone) + '</p>' +
+    (a.next.length ? '<b>Ближайшие смены</b><br>' + a.next.map(esc).join('<br>') : '<span class="muted">Смен впереди нет.</span>') + '</div>' +
+    '<div class="card"><label>Ставка</label>' + chips('rate', [['f', 'Полная ставка'], ['h', 'Пол ставки']], a.rate === 'полная ставка' ? 'f' : 'h') + '<button class="btn sec" onclick="api(\'anim_rate\',{id:\'' + a.id + '\',rate:C_rate}).then(function(r){done(r,true)})">Сохранить ставку</button></div>' +
+    (!a.inBot ? '<button class="btn" onclick="animCode(\'' + a.id + '\')">🔑 Код для входа в бота</button>' : adm ? '<button class="btn" onclick="show(scrAnimMsg,[\'' + a.id + '\'])">✉️ Написать</button>' : '') +
+    '<button class="btn bad" onclick="animRemove(\'' + a.id + '\',\'' + esc(a.name).replace(/'/g, '') + '\')">Убрать из штата</button>');
+}
+function animCode(id) { api('anim_code', { id: id }).then(function (r) { if (r.ok) showCode(r); }); }
+function showCode(r) { show(scrCode, [r]); }
+function scrCode(r) {
+  page('Код для входа', '<div class="card"><p>Код: <b style="font-size:22px">' + esc(r.code) + '</b></p>' + (r.link ? '<p>Ссылка для входа:<br><span class="html">' + esc(r.link) + '</span></p><button class="btn" onclick="copy(\'' + esc(r.link) + '\')">Скопировать ссылку</button>' : '<p class="muted">Человек открывает бота, нажимает /start и отправляет код.</p>') + '<button class="btn sec" onclick="copy(\'' + esc(r.code) + '\')">Скопировать код</button></div>');
+}
+function copy(t) { (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(function () { toast('Скопировано'); }, function () { toast(t); }); }
+function animRemove(id, name) { confirmBox('Убрать ' + name + ' из штата? Будущие смены отменятся, доступ к боту закроется.', function () { api('anim_remove', { id: id }).then(function (r) { done(r); S.stack.pop(); reload(); }); }); }
+function scrAnimAdd() {
+  page('Новый аниматор', '<div class="card"><label>Фамилия и имя</label><input id="aa_name" placeholder="Иванова Алина"><label>Ставка</label>' + chips('arate', [['f', 'Полная ставка'], ['h', 'Пол ставки']], 'f') +
+    '<label>Телефон</label><input id="aa_phone" inputmode="tel" placeholder="+7 701 123 45 67"><button class="btn" onclick="api(\'anim_add\',{pi:AN.pi,name:val(\'aa_name\'),rate:C_arate,phone:val(\'aa_phone\')}).then(function(r){done(r,true)})">Добавить</button></div>');
+}
+function scrAnimMsg(id, pi) {
+  page(id ? 'Сообщение аниматору' : 'Сообщение аниматорам парка', '<div class="card"><textarea id="am_text" placeholder="Текст"></textarea><button class="btn" onclick="api(\'anim_msg\',{id:\'' + (id || '') + '\',pi:' + (pi == null ? 'null' : pi) + ',text:val(\'am_text\')}).then(function(r){done(r,true)})">Отправить</button><p class="muted">Сообщение придёт от бота с кнопкой «Ответить».</p></div>');
+}
+function scrPay(month) {
+  api('pay', { month: month || '' }).then(function (r) {
+    if (!r.ok) return;
+    var adm = S.home.role === 'админ', total = 0, hrs = 0;
+    r.rows.forEach(function (x) { total += x.sum || 0; hrs += x.hours; });
+    page(adm ? 'Зарплата' : 'Часы аниматоров', '<div class="card"><div class="muted">' + esc(r.name) + '</div><div class="row"><div><div class="big">' + Math.round(hrs * 100) / 100 + ' ч</div><div class="muted">всего</div></div>' +
+      (adm ? '<div style="text-align:right"><div class="big">' + money(total) + '</div><div class="muted">к выплате</div></div>' : '') + '</div>' + monthSwitch('scrPay', r.month) +
+      (adm && r.noRates ? '<p class="muted">Ставка в час ещё не задана: заполните лист «Ставки в час».</p>' : '') + '</div>' +
+      '<div class="card"><table><tr>' + (adm ? '<th>Парк</th>' : '') + '<th>Аниматор</th><th class="num">Смен</th><th class="num">Часы</th>' + (adm ? '<th class="num">Сумма</th>' : '') + '</tr>' +
+      (r.rows.length ? r.rows.map(function (x) { return '<tr>' + (adm ? '<td>' + esc(x.park) + '</td>' : '') + '<td>' + esc(x.name) + '</td><td class="num">' + x.shifts + '</td><td class="num">' + x.hours + '</td>' + (adm ? '<td class="num">' + money(x.sum) + '</td>' : '') + '</tr>'; }).join('') : '<tr><td colspan="5" class="muted">Закрытых смен нет.</td></tr>') + '</table></div>');
+  });
+}
+function scrRevision() {
+  window.RV = [];
+  page('Ревизия', '<div class="card"><label>Тип</label>' + chips('rtype', [['mid', 'Промежуточная (23-е)'], ['full', 'Полная (конец месяца)']], new Date().getDate() >= 26 ? 'full' : 'mid') +
+    '<label>Файлы ревизии</label><button class="btn sec" onclick="addRevFiles()">📎 Выбрать файлы</button><div id="rv_list" class="muted"></div>' +
+    '<label>Комментарий (по желанию)</label><textarea id="rv_c" style="min-height:56px"></textarea><button class="btn" onclick="sendRevision()">Сдать ревизию</button></div>');
+}
+function addRevFiles() { pickFiles('*/*', true).then(function (fs) { Promise.all(fs.map(readFile)).then(function (l) { RV = RV.concat(l); document.getElementById('rv_list').textContent = RV.map(function (f) { return f.name; }).join(', '); }); }); }
+function sendRevision() { api('revision', { type: C_rtype, files: RV, comment: val('rv_c') }).then(function (r) { done(r, true); }); }
+function scrCheck() {
+  api('check').then(function (r) {
+    if (!r.ok) return;
+    page('Чек-лист смены', (r.done ? '<div class="card"><span class="chip ok">Сегодня отправлен в ' + esc(r.done.time) + '</span>' + (r.done.no ? '<div class="sub">Не отмечено: ' + esc(r.done.no) + '</div>' : '') + '</div>' : '') +
+      '<div class="card">' + multi('ck', r.items.map(function (t, i) { return [String(i), t]; })) + '<button class="btn" onclick="sendCheck()">Отправить чек-лист</button></div>');
+  });
+}
+function sendCheck() { var mask = 0; multiVals('ck').forEach(function (i) { mask |= 1 << Number(i); }); api('check_send', { mask: mask }).then(function (r) { done(r, true); }); }
+function scrProps() {
+  api('my_props').then(function (r) {
+    page('Заявка на реквизит', '<div class="card"><textarea id="pr_text" placeholder="Что нужно: костюм, реквизит, ремонт"></textarea>' + photoBox('pr', 'Фото (по желанию)') + '<button class="btn" onclick="api(\'props\',{text:val(\'pr_text\'),photos:P_pr}).then(function(r){done(r,true)})">Отправить заявку</button></div>' +
+      (r.ok && r.list.length ? '<div class="card list"><h3>Мои заявки</h3>' + r.list.map(function (x) { return '<div class="it"><div class="grow">' + esc(x.text) + '</div><span class="chip' + (x.status === 'сделано' ? ' ok' : x.status === 'в работе' ? ' warn' : '') + '">' + esc(x.status) + '</span></div>'; }).join('') + '</div>' : ''));
+  });
+}
+function scrPlace() {
+  page('Место парка', '<div class="card"><p>Встаньте в парке, у входа или в зоне аниматоров, и нажмите кнопку. Смену можно будет открыть только в радиусе 200 м от этой точки.</p><button class="btn" onclick="setPlace()">📍 Задать место здесь</button></div>');
+}
+function setPlace() { loading(true); getGeo().then(function (g) { loading(false); if (!g) return toast('Не удалось определить место. Разрешите доступ к геолокации.'); api('place_set', g).then(function (r) { if (r.ok) { haptic('success'); toast('Место парка сохранено, радиус ' + r.radius + ' м.'); go(-1); } }); }); }
+
+// ---------- админ ----------
+function scrParks() {
+  api('parks').then(function (r) {
+    if (!r.ok) return;
+    page('Парки · ' + r.date, '<div class="card list">' + r.list.map(function (p) {
+      return '<div class="it click" onclick="show(scrPark,[' + p.pi + '])"><div>' + (p.report ? '✅' : '❌') + '</div><div class="grow"><b>' + esc(p.park) + '</b><div class="sub">аниматоров: ' + p.anims + (p.now ? ' · на смене: ' + p.now : '') + (p.place ? '' : ' · место не задано') + '</div></div><div>›</div></div>';
+    }).join('') + '</div>');
+  });
+}
+function scrPark(pi) {
+  api('park', { pi: pi }).then(function (r) {
+    if (!r.ok) return;
+    page(r.park, '<div class="card">' + (r.report ? '<span class="chip ok">Отчёт за ' + esc(r.date) + ' сдан</span> <span class="muted">афиш: ' + r.report.afisha + ', банкетов: ' + r.report.banquets + '</span>' : '<span class="chip bad">Отчёт за ' + esc(r.date) + ' не сдан</span>') +
+      '<p class="muted">Аниматоров в штате: ' + r.anims + ', в боте: ' + r.animsInBot + '. Сейчас на смене: ' + r.now.length + (r.place ? '' : '. Место парка не задано') + '.</p></div>' +
+      '<div class="grid">' + tile('📊', 'Отчёт сегодня', "show(scrHtml,['" + esc(r.park) + "','park_today',{pi:" + pi + "}])") + tile('📅', 'За 7 дней', "show(scrHtml,['" + esc(r.park) + "','park_week',{pi:" + pi + "}])") +
+      tile('🎭', 'Аниматоры', 'show(scrAnims,[' + pi + '])') + tile('🗓', 'График', 'show(scrGraph,[0,' + pi + '])') + tile('💬', 'Старшим', "show(scrParkMsg,[" + pi + ",'s'])") + tile('📣', 'Старшим и УМ', "show(scrParkMsg,[" + pi + ",'a'])") + '</div>' +
+      '<div class="card list"><h3>Сотрудники</h3>' + (r.staff.length ? r.staff.map(function (e) {
+        return '<div class="it"><div class="grow"><b>' + esc(e.name) + '</b><div class="sub">' + esc(e.role) + ' · ' + (e.active ? 'в боте' : 'код ' + esc(e.code)) + '</div></div>' +
+          (e.active ? '<span class="chip" onclick="show(scrMsgOne,[\'' + esc(e.uid) + '\',\'' + esc(e.name).replace(/'/g, '') + '\'])">✉️</span>' : '') + '<span class="chip bad" onclick="staffDel(\'' + esc(e.code) + '\',\'' + esc(e.name).replace(/'/g, '') + '\')">🗑</span></div>';
+      }).join('') : '<p class="muted">Нет сотрудников.</p>') + '</div>');
+  });
+}
+function scrParkMsg(pi, who) { page(who === 's' ? 'Сообщение старшим' : 'Сообщение старшим и УМ', '<div class="card"><textarea id="pm_text"></textarea><button class="btn" onclick="api(\'park_msg\',{pi:' + pi + ',who:\'' + who + '\',text:val(\'pm_text\')}).then(function(r){done(r,true)})">Отправить</button></div>'); }
+function scrMsgOne(uid, name) { page('Сообщение: ' + name, '<div class="card"><textarea id="mo_text"></textarea><button class="btn" onclick="api(\'msg_one\',{uid:\'' + uid + '\',text:val(\'mo_text\')}).then(function(r){done(r,true)})">Отправить</button></div>'); }
+function staffDel(code, name) { confirmBox('Удалить ' + name + '? Доступ к боту закроется.', function () { api('staff_del', { code: code }).then(function (r) { done(r); reload(); }); }); }
+function scrStaff() {
+  api('staff').then(function (r) {
+    if (!r.ok) return;
+    page('Сотрудники', '<div class="card html">' + safeHtml(r.html) + '</div>' + (r.admins.length ? '<div class="card list"><h3>Админы</h3>' + r.admins.map(function (a) { return '<div class="it"><div class="grow">' + esc(a.name) + '<div class="sub">' + (a.active ? 'в боте' : 'код ' + esc(a.code)) + '</div></div><span class="chip bad" onclick="staffDel(\'' + esc(a.code) + '\',\'' + esc(a.name).replace(/'/g, '') + '\')">🗑</span></div>'; }).join('') + '</div>' : '') +
+      '<p class="muted">Старших и УМ удаляют в карточке парка, аниматоров в разделе «Аниматоры» парка.</p>');
+  });
+}
+function parkOpts(name, multiple) { var p = (S.home.parks || []).map(function (x) { return [String(S.home.allParks.indexOf(x)), x]; }); return multiple ? multi(name, p) : chips(name, p); }
+function scrNewCode() {
+  page('Новый код', '<div class="card"><label>Роль</label>' + chips('nrole', [['s', 'Старший'], ['u', 'УМ'], ['a', 'Админ']], 's') + '<label>Парк (для старшего и УМ)</label>' + parkOpts('npark') +
+    '<label>Фамилия и имя</label><input id="nc_name"><button class="btn" onclick="api(\'new_code\',{role:C_nrole,pi:C_npark,name:val(\'nc_name\')}).then(function(r){if(r.ok)showCode(r)})">Создать код</button></div>');
+}
+function scrBroadcast() {
+  api('bc_counts').then(function (r) {
+    if (!r.ok) return;
+    var c = r.counts;
+    page('Рассылка', '<div class="card"><label>Кому</label>' + chips('bto', [['s', 'Старшим (' + c.s + ')'], ['su', 'Старшим и УМ (' + c.su + ')'], ['n', 'Аниматорам (' + c.n + ')'], ['all', 'Всем (' + c.all + ')']], 's') +
+      '<label>Текст</label><textarea id="bc_text"></textarea><button class="btn" onclick="sendBc()">Отправить рассылку</button></div>');
+  });
+}
+function sendBc() { var t = val('bc_text'); if (!t) return toast('Напишите текст рассылки.'); confirmBox('Отправить рассылку?', function () { api('broadcast', { to: C_bto, text: t }).then(function (r) { done(r, true); }); }); }
+function scrAfiFiles() {
+  api('afi_status').then(function (r) {
+    if (!r.ok) return;
+    window.AF = r;
+    page('Файлы афиш', r.months.map(function (m) {
+      return '<div class="card list"><h3>' + esc(m.name) + '</h3>' + m.parks.map(function (p) { return '<div class="it"><div class="grow">' + esc(p.park) + '<div class="sub">' + (p.files.length ? esc(p.files.join(', ')) : 'файла нет') + '</div></div>' + (p.files.length ? '<span class="chip ' + (p.sent ? 'ok' : 'warn') + '">' + (p.sent ? 'разослан' : 'не разослан') + '</span>' : '') + '</div>'; }).join('') + '</div>';
+    }).join('') + '<p class="muted">Файлы следующего месяца бот разошлёт паркам ' + esc(r.sendDay) + ' в ' + r.sendHour + ':00.</p><button class="btn" onclick="show(scrAfiUpload)">⬆️ Загрузить файл</button><button class="btn sec" onclick="show(scrAfiSend)">📤 Разослать сейчас</button>');
+  });
+}
+function scrAfiUpload() {
+  window.AFU = [];
+  page('Загрузить афиши', '<div class="card"><label>Месяц</label>' + chips('am', AF.months.map(function (m) { return [m.month, m.name]; }), AF.months[1].month) + '<label>Каким паркам</label>' + parkOpts('ap', true) +
+    '<label>Файл</label><button class="btn sec" onclick="pickFiles(\'*/*\',true).then(function(fs){Promise.all(fs.map(readFile)).then(function(l){AFU=l;document.getElementById(\'afu\').textContent=l.map(function(f){return f.name}).join(\', \')})})">📎 Выбрать файл</button><div id="afu" class="muted"></div>' +
+    '<button class="btn" onclick="api(\'afi_upload\',{month:C_am,parks:multiVals(\'ap\'),files:AFU}).then(function(r){done(r,true)})">Сохранить</button></div>');
+}
+function scrAfiSend() {
+  page('Разослать афиши', '<div class="card"><label>Месяц</label>' + chips('sm', AF.months.map(function (m) { return [m.month, m.name]; }), AF.months[0].month) + '<label>Паркам</label>' + parkOpts('sp', true) +
+    '<button class="btn" onclick="confirmBox(\'Разослать файлы старшим и аниматорам выбранных парков?\',function(){api(\'afi_send\',{month:C_sm,parks:multiVals(\'sp\')}).then(function(r){done(r,true)})})">Разослать</button></div>');
+}
+function scrReqs() {
+  api('reqs').then(function (r) {
+    if (!r.ok) return;
+    page('Заявки на реквизит', '<div class="card list">' + (r.list.length ? r.list.map(function (x) {
+      return '<div class="it" style="display:block"><b>' + esc(x.park) + '</b> · ' + esc(x.name) + ' <span class="chip ' + (x.status === 'в работе' ? 'warn' : '') + '">' + esc(x.status) + '</span><div>' + esc(x.text) + '</div>' +
+        '<div class="row">' + (x.status !== 'в работе' ? '<button class="btn sec" onclick="reqSet(\'' + x.id + '\',\'w\')">В работе</button>' : '') + '<button class="btn ok" onclick="reqSet(\'' + x.id + '\',\'d\')">Сделано</button></div></div>';
+    }).join('') : '<p class="muted">Открытых заявок нет.</p>') + '</div>');
+  });
+}
+function reqSet(id, to) { api('req_set', { id: id, to: to }).then(function (r) { done(r); reload(); }); }
+
+// ---------- старт ----------
+if (!tg || !tg.initData) { $app.innerHTML = '<div class="hero"><h1>My Kids</h1><p>Откройте приложение из бота в Telegram: кнопка «Приложение» рядом с полем ввода.</p></div>'; }
+else show(home);
+</script>
+</body>
+</html>
