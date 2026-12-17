@@ -106,6 +106,9 @@ th{color:var(--hint);font-weight:500;font-size:12px}
 .tabs .tb.on{color:#fff;background:rgba(242,112,31,.16)}
 .tabs .tb.on svg{color:var(--accent2)}
 .dots{display:flex;gap:6px;justify-content:center;margin:14px 0 4px}.dots i{width:6px;height:6px;border-radius:3px;background:#3a3a40}.dots i.on{width:18px;background:var(--grad)}
+.pbar{height:6px;background:var(--card2);border-radius:99px;overflow:hidden;margin:9px 0 6px}.pbar i{display:block;height:100%;background:var(--grad);border-radius:99px;transition:width .3s}
+.ck{width:24px;height:24px;flex:none;border-radius:8px;border:1.5px solid var(--line2);display:flex;align-items:center;justify-content:center;color:#fff}.ck.on{background:var(--grad);border-color:transparent}.ck svg{width:15px;height:15px}
+.it.dn .t{text-decoration:line-through;color:var(--hint)}.card.click{cursor:pointer}.card.click:active{opacity:.8}
 </style>
 </head>
 <body>
@@ -145,7 +148,7 @@ function bar(on) {
 }
 // Экраны, которые только читают данные: показываем сохранённое сразу и тихо обновляем
 var RD = { home: 1, materials: 1, my_shifts: 1, my_pay: 1, learn: 1, afisha: 1, report_form: 1, check: 1, my_props: 1, anims: 1, graph: 1, approvals: 1, now: 1, pay: 1,
-  park_today: 1, park_week: 1, summary: 1, missing: 1, kpi: 1, poll_sum: 1, parks: 1, park: 1, staff: 1, bc_counts: 1, afi_status: 1, reqs: 1, bq_tpl: 1, bq_list: 1, bq_my: 1 };
+  park_today: 1, park_week: 1, summary: 1, missing: 1, kpi: 1, poll_sum: 1, parks: 1, park: 1, staff: 1, bc_counts: 1, afi_status: 1, reqs: 1, bq_tpl: 1, bq_list: 1, bq_my: 1, bud_list: 1 };
 var FRESH = 20000; // 20 секунд данные считаются свежими, сервер не спрашиваем
 var CK = 'mk1_' + ((tg && tg.initDataUnsafe && tg.initDataUnsafe.user && tg.initDataUnsafe.user.id) || '0') + '_';
 function cGet(k) { try { return JSON.parse(localStorage.getItem(CK + k) || 'null'); } catch (e) { return null; } }
@@ -264,6 +267,7 @@ function multiVals(name) { var m = window['M_' + name] || {}; return Object.keys
 
 // ---------- иконки в стиле приложения ----------
 var IP = {
+  cart: '<circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2 3h3l2.7 12.4a2 2 0 0 0 2 1.6h8.6a2 2 0 0 0 2-1.5L22 7H6"/>',
   chart: '<path d="M3 3v18h18"/><path d="M8 17v-5M13 17V8M18 17v-9"/>',
   cal: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/>',
   mail: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>',
@@ -294,7 +298,7 @@ var IP = {
 };
 var EM = { '📊': 'chart', '📅': 'cal', '🗓': 'cal', '✉️': 'mail', '📚': 'book', '💰': 'wallet', '🎓': 'learn', '🗂': 'image', '🚨': 'alert', '📋': 'clip', '📝': 'edit',
   '🟢': 'online', '🔔': 'bell', '🎭': 'users', '👥': 'users', '⏱': 'clock', '📦': 'box', '✅': 'check', '🧰': 'tool', '📍': 'pin', '🏢': 'park', '⏳': 'wait',
-  '📈': 'trend', '🔑': 'key', '📢': 'mega', '📣': 'mega', '💬': 'chat', '🎂': 'cake', '➕': 'plus' };
+  '📈': 'trend', '🔑': 'key', '📢': 'mega', '📣': 'mega', '💬': 'chat', '🎂': 'cake', '➕': 'plus', '💸': 'cart' };
 function icon(k) { return IP[k] ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' + IP[k] + '</svg>' : ''; }
 // фото: Unsplash, свободная лицензия
 var IMG = {
@@ -374,7 +378,7 @@ function homeSenior(r) {
     feat('balloons', 'Банкеты', r.bq && r.bq.free ? 'Ждут аниматоров: ' + r.bq.free : 'Назначить аниматоров на завтра', "show(scrBqDay,['завтра'])") +
     grp('Команда', tile('📅', 'График смен', 'show(scrGraph,[0])', '', 0, 'Кто и когда работает') + tile('🎭', 'Штат аниматоров', 'show(scrAnims,[])', '', 0, 'Коды, ставки, контакты') +
       tile('⏱', 'Часы аниматоров', 'show(scrPay,[""])', '', 0, 'Отработано за месяц')) +
-    grp('Парк', tile('📦', 'Ревизия', 'show(scrRevision)', '', 0, 'Реквизит и костюмы') + tile('🧰', 'Реквизит', 'show(scrProps)', '', 0, 'Заявка на покупку или ремонт') +
+    grp('Парк', tile('💸', 'Бюджет', 'show(scrBudMy)', r.bud && r.bud.left || '', 0, r.bud && r.bud.all ? (r.bud.left ? 'Осталось купить: ' + r.bud.left : 'Всё куплено') : 'Список закупа парка') + tile('📦', 'Ревизия', 'show(scrRevision)', '', 0, 'Реквизит и костюмы') + tile('🧰', 'Реквизит', 'show(scrProps)', '', 0, 'Заявка на покупку или ремонт') +
       tile('🗂', 'Афиши', 'show(scrAfisha)', '', 0, 'Файл афиш на месяц') + tile('📍', r.place ? 'Место парка' : 'Задать место', 'show(scrPlace)', r.place ? '' : '!', 0, 'Для проверки открытия смены')) +
     grp('Связь', tile('✉️', 'Арт-менеджеру', 'show(scrWrite)', '', 0, 'Вопрос или просьба') + tile('🚨', 'Срочно', 'show(scrUrgent)', '', 0, 'Сразу админам, с фото') +
       tile('📚', 'Материалы', 'show(scrMaterials)', '', 0, 'Программы, сценарии, правила'));
@@ -388,7 +392,7 @@ function homeAdmin(r) {
     feat('balloons', 'Банкеты', 'Все парки, шаблоны БМ', 'show(scrBqAdmin)') +
     grp('Контент и связь', tile('📢', 'Рассылка', 'show(scrBroadcast)', '', 0, 'Старшим, аниматорам или всем') + tile('🗂', 'Файлы афиш', 'show(scrAfiFiles)', '', 0, 'Загрузить и разослать по паркам') +
       tile('📈', 'KPI и афиши', "show(scrHtml,['KPI за 7 дней','kpi'])", '', 0, 'Показатели за 7 дней') + tile('📋', 'Итоги опроса', "show(scrHtml,['Опрос','poll_sum'])", '', 0, 'Анонимные ответы аниматоров')) +
-    grp('Хозяйство', tile('🧰', 'Заявки реквизита', 'show(scrReqs)', r.reqs || '', 0, 'В работе и новые') + tile('📚', 'Материалы', 'show(scrMaterials)', '', 0, 'Программы, сценарии, правила'));
+    grp('Хозяйство', tile('💸', 'Бюджеты', 'show(scrBud)', r.bud && r.bud.left || '', 0, 'Закуп по паркам: куплено и нет') + tile('🧰', 'Заявки реквизита', 'show(scrReqs)', r.reqs || '', 0, 'В работе и новые') + tile('📚', 'Материалы', 'show(scrMaterials)', '', 0, 'Программы, сценарии, правила'));
 }
 function scrHtml(title, apiName, params) { htmlScreen(title, apiName, params); }
 
@@ -922,6 +926,94 @@ function scrReqs() {
   });
 }
 function reqSet(id, to) { api('req_set', { id: id, to: to }).then(function (r) { done(r); reload(); }); }
+
+// ---------- бюджеты (закуп по паркам) ----------
+function pbar(d, n) { return '<div class="pbar"><i style="width:' + (n ? Math.round(d * 100 / n) : 0) + '%"></i></div>'; }
+function scrBud() {
+  api('bud_list').then(function (r) {
+    if (!r.ok) return;
+    page('Бюджеты', '<div class="card"><h3>Новый список закупа</h3><p class="muted">Вставьте ссылку на Google-таблицу. Каждая вкладка называется как парк, в строке позиция, количество, цена и сумма.' +
+      (r.aiOn ? ' Таблицы другого вида разберёт нейросеть.' : '') + '</p><input id="bud_url" placeholder="https://docs.google.com/spreadsheets/..."><button class="btn" onclick="budParse()">Разобрать таблицу</button></div>' +
+      (r.lists.length ? '<div class="sec">Разосланные списки</div>' + r.lists.map(function (x) {
+        return '<div class="card click" onclick="show(scrBudBatch,[\'' + x.batch + '\'])"><div class="row" style="align-items:baseline"><b>' + esc(x.title) + '</b><span class="muted" style="text-align:right">' + esc(x.created.slice(0, 10)) + '</span></div>' +
+          pbar(x.done, x.n) + '<div class="muted">Куплено ' + x.done + ' из ' + x.n + ' · ' + money(x.doneSum) + ' из ' + money(x.sum) + '</div></div>';
+      }).join('') : '<p class="muted">Разосланных списков пока нет.</p>'));
+  });
+}
+function budParse() {
+  var u = val('bud_url'); if (!u) return toast('Вставьте ссылку на таблицу.');
+  api('bud_parse', { url: u }).then(function (r) { if (r.ok) { window.BD = r; show(scrBudDraft); } });
+}
+function scrBudDraft() {
+  var r = window.BD; if (!r) return go(-1);
+  var total = 0, n = 0; r.parks.forEach(function (p) { total += p.sum; n += p.n; });
+  page('Проверьте список', '<div class="card"><b>' + esc(r.title) + '</b><div class="muted">' + r.parks.length + ' парк(ов), ' + n + ' позиций на ' + money(total) + '</div>' +
+    (r.unknown.length ? '<p><span class="chip warn">Не понял парк</span> вкладки ' + r.unknown.map(esc).join(', ') + ' не вошли.</p>' : '') +
+    (r.ai ? '<p class="muted">Часть таблицы разобрала нейросеть, проверьте суммы.</p>' : '') + '</div>' +
+    r.parks.map(function (p) {
+      return '<div class="card"><div class="row" style="align-items:baseline"><b>' + esc(p.park) + '</b><span style="text-align:right">' + money(p.sum) + '</span></div>' +
+        (!p.on ? '<span class="chip bad">парк выключен</span>' : !p.seniors ? '<span class="chip warn">нет старшего в боте</span>' : '') +
+        '<div class="list">' + p.items.map(function (i) { return '<div class="it"><div class="grow">' + esc(i.name) + '<div class="sub">' + i.qty + ' × ' + money(i.price) + '</div></div><div>' + money(i.sum) + '</div></div>'; }).join('') + '</div></div>';
+    }).join('') +
+    '<button class="btn" onclick="budSend()">Разослать старшим</button><button class="btn bad" onclick="budCancel()">Отменить</button>');
+}
+function budSend() {
+  confirmBox('Разослать списки старшим парков?', function () {
+    api('bud_send', { batch: window.BD.batch }).then(function (r) {
+      if (!r.ok) return;
+      haptic('success'); toast('Разослано старшим: ' + r.sent + (r.noOne.length ? '. Некому отправить: ' + r.noOne.join(', ') : ''));
+      window.BD = null; go(-1);
+    });
+  });
+}
+function budCancel() { api('bud_cancel', { batch: window.BD.batch }).then(function (r) { if (r.ok) { toast('Черновик отменён, старшим ничего не ушло.'); window.BD = null; go(-1); } }); }
+function scrBudBatch(batch) {
+  api('bud_list').then(function (r) {
+    if (!r.ok) return;
+    var x = r.lists.filter(function (y) { return y.batch === batch; })[0];
+    if (!x) return page('Список', '<p class="muted">Список не найден.</p>');
+    page(x.title, '<div class="card row stats"><div><div class="big">' + x.done + '/' + x.n + '</div><div class="muted">позиций куплено</div></div><div><div class="big">' + Math.round(x.n ? x.done * 100 / x.n : 0) + '%</div><div class="muted">' + money(x.doneSum) + ' из ' + money(x.sum) + '</div></div></div>' +
+      '<div class="card list">' + x.parks.map(function (p) {
+        return '<div class="it click" onclick="show(scrBudPark,[\'' + batch + '\',' + p.pi + ',\'' + esc(p.park) + '\'])"><div class="grow"><b>' + esc(p.park) + '</b>' + pbar(p.done, p.n) + '<div class="sub">' + p.done + ' из ' + p.n + ' · ' + money(p.doneSum) + ' из ' + money(p.sum) + (p.on ? '' : ' · парк выключен') + '</div></div>' +
+          (p.done === p.n ? '<span class="chip ok">всё</span>' : '') + '</div>';
+      }).join('') + '</div>');
+  });
+}
+function scrBudPark(batch, pi, park) {
+  api('bud_list', { batch: batch, pi: pi }).then(function (r) {
+    if (!r.ok) return;
+    page(park, '<div class="card list">' + r.items.map(function (i) {
+      return '<div class="it' + (i.done ? ' dn' : '') + '"><div class="ck' + (i.done ? ' on' : '') + '">' + (i.done ? icon('check') : '') + '</div><div class="grow"><div class="t">' + esc(i.name) + '</div><div class="sub">' + i.qty + ' шт · ' + money(i.sum) +
+        (i.done ? ' · ' + esc(i.by) + ', ' + esc(i.when.slice(0, 5)) : '') + '</div></div></div>';
+    }).join('') + '</div>');
+  });
+}
+// старший: свой список и отметки
+function scrBudMy() {
+  api('bud_list').then(function (r) { if (r.ok) { window.BM = r; budMyDraw(); } });
+}
+function budMyDraw() {
+  var r = window.BM;
+  page('Бюджет парка', r.lists.length ? r.lists.map(function (x) {
+    var d = x.items.filter(function (i) { return i.done; }), sum = 0, ds = 0;
+    x.items.forEach(function (i) { sum += i.sum; if (i.done) ds += i.sum; });
+    return '<div class="card"><div class="row" style="align-items:baseline"><b>' + esc(x.title) + '</b><span class="muted" style="text-align:right">' + d.length + ' из ' + x.items.length + '</span></div>' + pbar(d.length, x.items.length) +
+      '<div class="muted">' + (d.length === x.items.length ? 'Всё куплено' : 'Куплено на ' + money(ds) + ' из ' + money(sum)) + '</div><div class="list">' +
+      x.items.map(function (i) {
+        return '<div class="it click' + (i.done ? ' dn' : '') + '" onclick="budTick(\'' + i.id + '\')"><div class="ck' + (i.done ? ' on' : '') + '">' + (i.done ? icon('check') : '') + '</div><div class="grow"><div class="t">' + esc(i.name) + '</div><div class="sub">' + i.qty + ' шт · ' + money(i.sum) + '</div></div></div>';
+      }).join('') + '</div></div>';
+  }).join('') + '<p class="muted">Нажмите на позицию, когда купите. Повторное нажатие снимает отметку.</p>' : '<div class="card"><p class="muted">Для вашего парка списков закупа пока нет. Когда арт-директор разошлёт список, он появится здесь.</p></div>');
+}
+function budTick(id) {
+  var it = null; window.BM.lists.forEach(function (x) { x.items.forEach(function (i) { if (i.id === id) it = i; }); });
+  if (!it || it.busy) return;
+  it.busy = true; it.done = !it.done; tgSel(); budMyDraw();
+  net('bud_mark', { id: id, done: it.done }, true).then(function (r) {
+    it.busy = false;
+    if (!r.ok) { it.done = !it.done; budMyDraw(); return toast(r.error || 'Не получилось, попробуйте ещё раз.'); }
+    cStale(); if (r.parkDone) { haptic('success'); toast('Всё по списку куплено, админы получили уведомление.'); }
+  });
+}
 
 // ---------- старт ----------
 if (!tg || !tg.initData) { $app.innerHTML = hero('', 'Команда парков', 'My Kids', 'Откройте приложение из бота в Telegram: кнопка «Приложение» рядом с полем ввода.'); }
