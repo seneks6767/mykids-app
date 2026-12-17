@@ -59,6 +59,7 @@ body{background:radial-gradient(120% 60% at 100% 0%,rgba(200,243,29,.07),transpa
 .chip.warn{background:rgba(255,176,32,.12);border-color:rgba(255,176,32,.35);color:#ffc35a}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
 .chips .chip{cursor:pointer;padding:8px 13px;font-size:13.5px}
+.bqp{margin:8px 0;line-height:1.55}.bqnav{align-items:center}.bqnav .btn{flex:0 0 48px;margin-top:0;padding:10px}.bqday{text-align:center}.tag2{color:var(--accent);font-family:var(--head);font-weight:600;font-size:13px;text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px}
 .chip.on,.chips .chip.on{background:var(--accent);border-color:var(--accent);color:var(--accent-text);font-weight:600}
 label{display:block;font-size:12px;color:var(--hint);margin:12px 0 5px;text-transform:uppercase;letter-spacing:.6px;font-weight:600}
 input,textarea,select{width:100%;border:1px solid var(--line);border-radius:12px;padding:12px;font:inherit;background:#0f0f0f;color:var(--text);outline:none}
@@ -128,7 +129,7 @@ function bar(on) {
 }
 // Экраны, которые только читают данные: показываем сохранённое сразу и тихо обновляем
 var RD = { home: 1, materials: 1, my_shifts: 1, my_pay: 1, learn: 1, afisha: 1, report_form: 1, check: 1, my_props: 1, anims: 1, graph: 1, approvals: 1, now: 1, pay: 1,
-  park_today: 1, park_week: 1, summary: 1, missing: 1, kpi: 1, poll_sum: 1, parks: 1, park: 1, staff: 1, bc_counts: 1, afi_status: 1, reqs: 1 };
+  park_today: 1, park_week: 1, summary: 1, missing: 1, kpi: 1, poll_sum: 1, parks: 1, park: 1, staff: 1, bc_counts: 1, afi_status: 1, reqs: 1, bq_tpl: 1, bq_list: 1, bq_my: 1 };
 var FRESH = 20000; // 20 секунд данные считаются свежими, сервер не спрашиваем
 var CK = 'mk1_' + ((tg && tg.initDataUnsafe && tg.initDataUnsafe.user && tg.initDataUnsafe.user.id) || '0') + '_';
 function cGet(k) { try { return JSON.parse(localStorage.getItem(CK + k) || 'null'); } catch (e) { return null; } }
@@ -156,7 +157,8 @@ function api(name, params) {
 function prefetch(role) {
   var L = role === 'аниматор' ? [['my_shifts'], ['my_pay', { month: '' }], ['materials']] :
     role === 'старший' ? [['report_form'], ['graph', { week: 0, pi: undefined }], ['now'], ['materials']] :
-    role === 'УМ' ? [['park_today'], ['park_week'], ['materials']] : [['parks'], ['now'], ['pay', { month: '' }]];
+    role === 'УМ' ? [['park_today'], ['park_week'], ['materials']] :
+    role === 'БМ' ? [['bq_list', { date: 'завтра' }], ['bq_tpl'], ['materials']] : [['parks'], ['now'], ['pay', { month: '' }]];
   L.reduce(function (p, a) {
     return p.then(function () {
       var key = a[0] + JSON.stringify(a[1] || {}), c = cGet(key);
@@ -270,11 +272,13 @@ var IP = {
   key: '<circle cx="7.5" cy="15.5" r="4.5"/><path d="m11 12 9-9M17 6l3 3M15 8l2 2"/>',
   mega: '<path d="M3 10v4h4l10 5V5L7 10z"/><path d="M20 9v6"/>',
   chat: '<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/>',
-  home: '<path d="M3 11 12 3l9 8"/><path d="M5 10v10h5v-6h4v6h5V10"/>'
+  home: '<path d="M3 11 12 3l9 8"/><path d="M5 10v10h5v-6h4v6h5V10"/>',
+  cake: '<path d="M4 21h16v-8H4z"/><path d="M4 16.5c2.7 1.6 5.3 1.6 8 0s5.3-1.6 8 0"/><path d="M12 13V9.5"/><path d="M12 6.5c1-.9 1-2.2 0-3.5-1 1.3-1 2.6 0 3.5z"/>',
+  plus: '<circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/>'
 };
 var EM = { '📊': 'chart', '📅': 'cal', '🗓': 'cal', '✉️': 'mail', '📚': 'book', '💰': 'wallet', '🎓': 'learn', '🗂': 'image', '🚨': 'alert', '📋': 'clip', '📝': 'edit',
   '🟢': 'online', '🔔': 'bell', '🎭': 'users', '👥': 'users', '⏱': 'clock', '📦': 'box', '✅': 'check', '🧰': 'tool', '📍': 'pin', '🏢': 'park', '⏳': 'wait',
-  '📈': 'trend', '🔑': 'key', '📢': 'mega', '📣': 'mega', '💬': 'chat' };
+  '📈': 'trend', '🔑': 'key', '📢': 'mega', '📣': 'mega', '💬': 'chat', '🎂': 'cake', '➕': 'plus' };
 function icon(k) { return IP[k] ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' + IP[k] + '</svg>' : ''; }
 var SMILE = '<svg class="smile" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"><path d="M32 6a24 24 0 1 0 0.01 0"/><path d="M23 25v4M41 25v4"/><path d="M20 37c4 7 20 7 24 0"/><path d="M17 50v8M26 55v6M44 53v7M50 47v5" stroke-width="3.6"/></svg>';
 var BRUSH = '<svg class="brush" viewBox="0 0 170 12" preserveAspectRatio="none"><path d="M2 8c40-5 95-7 166-4" stroke="currentColor" stroke-width="4" fill="none" stroke-linecap="round"/></svg>';
@@ -284,6 +288,7 @@ function tabsFor(r) {
   var h = ['home', 'Главная', home, []];
   if (r.role === 'аниматор') return [h, ['cal', 'График', scrMyShifts, []], ['wallet', 'Зарплата', scrMyPay, []], ['book', 'Материалы', scrMaterials, []], ['alert', 'Срочно', scrUrgent, []]];
   if (r.role === 'старший') return [h, ['edit', 'Отчёт', scrReport, []], ['cal', 'График', scrGraph, [0]], ['book', 'Материалы', scrMaterials, []], ['alert', 'Срочно', scrUrgent, []]];
+  if (r.role === 'БМ') return [h, ['cake', 'Завтра', scrBqDay, ['завтра']], ['plus', 'Новый', scrBqNew, ['завтра']], ['clip', 'Шаблон', scrBqTpl, []], ['book', 'Материалы', scrMaterials, []]];
   if (r.role === 'УМ') return [h, ['chart', 'Сегодня', scrHtml, ['Отчёт за сегодня', 'park_today']], ['cal', '7 дней', scrHtml, ['За 7 дней', 'park_week']], ['book', 'Материалы', scrMaterials, []]];
   return [h, ['park', 'Парки', scrParks, []], ['online', 'На смене', scrNow, []], ['wallet', 'Зарплата', scrPay, ['']], ['mega', 'Рассылка', scrBroadcast, []]];
 }
@@ -312,6 +317,7 @@ function home() {
     else if (r.role === 'старший') h += homeSenior(r);
     else if (r.role === 'УМ') h += '<div class="sec">Разделы</div><div class="grid">' + tile('📊', 'Отчёт парка сегодня', "show(scrHtml,['Отчёт за сегодня','park_today'])") + tile('📅', 'Отчёты за 7 дней', "show(scrHtml,['За 7 дней','park_week'])") +
       tile('✉️', 'Написать арт-менеджеру', 'show(scrWrite)') + tile('📚', 'Материалы', 'show(scrMaterials)') + '</div>';
+    else if (r.role === 'БМ') h += homeBM(r);
     else h += homeAdmin(r);
     page('', h);
   });
@@ -325,13 +331,13 @@ function homeAnim(r) {
   h += '<div class="sec">Разделы</div><div class="grid">' + tile('📅', 'Мой график', 'show(scrMyShifts)', r.swaps || '') + tile('💰', 'Зарплата', 'show(scrMyPay)') +
     tile('🎓', 'Обучение', 'show(scrLearn)', r.learn.all ? r.learn.done + '/' + r.learn.all : '', r.learn.done === r.learn.all) +
     tile('🗂', 'Афиши', 'show(scrAfisha)') + tile('📚', 'Материалы', 'show(scrMaterials)') + tile('🚨', 'Срочно', 'show(scrUrgent)') +
-    (r.poll ? tile('📋', 'Опрос', 'show(scrPoll)', '1') : '') + '</div>';
+    tile('🎂', 'Мои банкеты', 'show(scrBqMy)', r.bq && r.bq.my || '') + (r.poll ? tile('📋', 'Опрос', 'show(scrPoll)', '1') : '') + '</div>';
   return h;
 }
 function homeSenior(r) {
   return '<div class="sec">Разделы</div><div class="grid">' + tile('📝', 'Отчёт за день', 'show(scrReport)', r.reportDone ? '✓' : '', r.reportDone) +
     tile('🟢', 'Кто на смене', 'show(scrNow)', r.now || '', true) + tile('🔔', 'Заявки аниматоров', 'show(scrApprovals)', r.pending || '') +
-    tile('📅', 'График смен', 'show(scrGraph,[0])') + tile('🎭', 'Штат аниматоров', 'show(scrAnims,[])') + tile('⏱', 'Часы аниматоров', 'show(scrPay,[""])') +
+    tile('🎂', 'Банкеты', "show(scrBqDay,['завтра'])", r.bq && r.bq.free ? r.bq.free : '') + tile('📅', 'График смен', 'show(scrGraph,[0])') + tile('🎭', 'Штат аниматоров', 'show(scrAnims,[])') + tile('⏱', 'Часы аниматоров', 'show(scrPay,[""])') +
     tile('📦', 'Ревизия', 'show(scrRevision)') + tile('✅', 'Чек-лист', 'show(scrCheck)') + tile('🧰', 'Реквизит', 'show(scrProps)') +
     tile('🗂', 'Афиши', 'show(scrAfisha)') + tile('✉️', 'Арт-менеджеру', 'show(scrWrite)') + tile('🚨', 'Срочно', 'show(scrUrgent)') +
     tile('📚', 'Материалы', 'show(scrMaterials)') + tile('📍', r.place ? 'Место парка' : 'Задать место', 'show(scrPlace)', r.place ? '' : '!') + '</div>';
@@ -342,7 +348,7 @@ function homeAdmin(r) {
     tile('💰', 'Зарплата', 'show(scrPay,[""])') + tile('📊', 'Сводка', "show(scrHtml,['Сводка','summary'])") + tile('⏳', 'Кто не сдал', "show(scrHtml,['Кто не сдал','missing'])", r.missing || '') +
     tile('📈', 'KPI и афиши', "show(scrHtml,['KPI за 7 дней','kpi'])") + tile('👥', 'Сотрудники', 'show(scrStaff)') + tile('🔑', 'Новый код', 'show(scrNewCode)') +
     tile('📢', 'Рассылка', 'show(scrBroadcast)') + tile('🗂', 'Файлы афиш', 'show(scrAfiFiles)') + tile('🧰', 'Заявки реквизита', 'show(scrReqs)', r.reqs || '') +
-    tile('📋', 'Итоги опроса', "show(scrHtml,['Опрос','poll_sum'])") + tile('📚', 'Материалы', 'show(scrMaterials)') + '</div>';
+    tile('🎂', 'Банкеты', 'show(scrBqAdmin)') + tile('📋', 'Итоги опроса', "show(scrHtml,['Опрос','poll_sum'])") + tile('📚', 'Материалы', 'show(scrMaterials)') + '</div>';
 }
 function scrHtml(title, apiName, params) { htmlScreen(title, apiName, params); }
 
@@ -644,8 +650,197 @@ function scrStaff() {
   });
 }
 function parkOpts(name, multiple) { var p = (S.home.parks || []).map(function (x) { return [String(S.home.allParks.indexOf(x)), x]; }); return multiple ? multi(name, p) : chips(name, p); }
+// ---------- банкеты ----------
+var BQ = {}, BQT = null, BQA = [], BQD = '';
+var BQF = [['date', 'Дата'], ['names', 'Именинник / родитель'], ['pack', 'Пакет'], ['seat', 'Посадка'], ['kids', 'Сколько детей'], ['char', 'Персонаж'],
+  ['p1', 'Программа 1'], ['p2', 'Программа 2'], ['p3', 'Программа 3'], ['p4', 'Программа 4'], ['cake', 'Торт / коронация'], ['notes', 'Заметки']];
+var BQ_EX = 'Зауре/Дамир / макси, рест, 6 детей / 14:00-14:25 игры / 14:25-15:05 футбольный квест / 15:05-15:25 неонка / 15:25-15:45 химка / 15:45-16:00 вынос коронация / игра в кальмара';
+function bqRole() { return S.home && S.home.role; }
+function bqShiftDate(d, k) { var p = String(d).split('.'), x = new Date(Number(p[2]), Number(p[1]) - 1, Number(p[0]) + k); function z(n) { return (n < 10 ? '0' : '') + n; } return z(x.getDate()) + '.' + z(x.getMonth() + 1) + '.' + x.getFullYear(); }
+function bqVal(b, k) {
+  if (k === 'names') return b.kid ? b.kid + (b.parent ? ' / ' + b.parent : '') : '';
+  if (/^p[1-4]$/.test(k)) return b.p[Number(k.charAt(1)) - 1] || '';
+  return b[k] || '';
+}
+function bqCardHtml(b, foot) {
+  var info = [b.pack ? 'пакет <b>' + esc(b.pack) + '</b>' : '', b.seat ? 'посадка: ' + esc(b.seat) : '', b.kids ? 'детей: ' + esc(b.kids) : ''].filter(Boolean).join(' · ');
+  var h = '<h3>' + esc(b.kid || '?') + (b.parent ? ' / ' + esc(b.parent) : '') + '</h3>' + (info ? '<div class="muted">' + info + '</div>' : '') + (b.char ? '<div class="muted">Персонаж: ' + esc(b.char) + '</div>' : '');
+  h += '<div class="bqp">' + b.p.filter(Boolean).map(function (p) { return '<div>▫️ ' + esc(p) + '</div>'; }).join('') + (b.cake ? '<div>👑 ' + esc(b.cake) + '</div>' : '') + (b.notes ? '<div>📝 ' + esc(b.notes) + '</div>' : '') + '</div>';
+  h += '<div>' + (b.anims && b.anims.length ? b.anims.map(function (a) { return '<span class="chip ok">' + esc(a) + '</span>'; }).join('') : '<span class="chip warn">аниматоры не назначены</span>') + '</div>';
+  return h + (foot || '');
+}
+// список на день: БМ редактирует, старший распределяет, админ смотрит
+function scrBqDay(date, pi) {
+  var q = { date: date || 'завтра' }; if (pi != null) q.pi = pi;
+  api('bq_list', q).then(function (r) {
+    if (!r.ok) return;
+    BQD = r.date; BQA = r.anims || []; if (r.tpl) BQT = r.tpl;
+    r.list.forEach(function (b) { BQ[b.id] = b; });
+    var role = bqRole(), h = '<div class="card row bqnav"><button class="btn sec" onclick="S.stack.pop();show(scrBqDay,[\'' + bqShiftDate(r.date, -1) + '\'' + (pi != null ? ',' + pi : '') + '])">‹</button>' +
+      '<div class="bqday"><b>' + esc(r.label) + '</b><div class="muted">' + esc(r.park) + ' · банкетов: ' + r.list.length + '</div></div>' +
+      '<button class="btn sec" onclick="S.stack.pop();show(scrBqDay,[\'' + bqShiftDate(r.date, 1) + '\'' + (pi != null ? ',' + pi : '') + '])">›</button></div>';
+    if (role === 'БМ' && BQT && !BQT.ok) h += '<div class="card click" onclick="show(scrBqTpl)"><b>📋 Сначала проверьте шаблон парка</b><div class="muted">Пакеты, цены, программы и персонажи. Это займёт минуту.</div></div>';
+    h += r.list.length ? r.list.map(function (b) {
+      if (role === 'БМ') return '<div class="card click" onclick="show(scrBqOne,[\'' + b.id + '\'])">' + bqCardHtml(b, '<div class="muted" style="margin-top:6px">Нажмите, чтобы поправить пункт</div>') + '</div>';
+      if (role === 'старший') return '<div class="card">' + bqCardHtml(b, '<button class="btn' + (b.animIds.length ? ' sec' : '') + '" onclick="show(scrBqAssign,[\'' + b.id + '\'])">👥 ' + (b.animIds.length ? 'Изменить аниматоров' : 'Назначить аниматоров') + '</button>') + '</div>';
+      return '<div class="card">' + bqCardHtml(b) + '</div>';
+    }).join('') : '<div class="card"><p class="muted">На этот день банкетов нет.</p></div>';
+    if (role === 'БМ') {
+      h += '<button class="btn" onclick="show(scrBqNew,[\'' + r.date + '\'])">➕ Новый банкет на ' + esc(r.date.slice(0, 5)) + '</button>';
+      if (r.list.length) h += '<button class="btn sec" onclick="bqSend(\'' + r.date + '\',' + (r.list.some(function (b) { return b.sent; }) ? 1 : 0) + ')">📤 Отправить старшим' + (r.list.some(function (b) { return b.sent; }) ? ' ещё раз' : '') + '</button>';
+    }
+    page('Банкеты', h);
+  });
+}
+function bqSend(date, again) { confirmBox((again ? 'Отправить список ещё раз' : 'Отправить список') + ' на ' + date.slice(0, 5) + ' старшим парка?', function () { api('bq_send', { date: date }).then(function (r) { done(r); if (r.ok) reload(); }); }); }
+// один банкет у БМ: каждый пункт правится отдельно
+function scrBqOne(id) {
+  var b = BQ[id]; if (!b) return go(-1);
+  var n = b.p.filter(Boolean).length;
+  var rows = BQF.filter(function (f) { return !/^p[1-4]$/.test(f[0]) || Number(f[0].charAt(1)) <= n + 1; }).map(function (f) {
+    var v = bqVal(b, f[0]), add = /^p[1-4]$/.test(f[0]) && !v;
+    return '<div class="it click" onclick="show(scrBqField,[\'' + id + '\',\'' + f[0] + '\'])"><div class="grow">' + (add ? '➕ ' : '') + esc(f[1]) + '<div class="sub">' + (v ? esc(v) : 'не указано') + '</div></div><div>›</div></div>';
+  }).join('');
+  page('Банкет', '<div class="card">' + bqCardHtml(b) + '</div>' + (b.sent ? '<div class="card"><p class="muted">Список уже у старших: каждая правка сразу придёт им и назначенным аниматорам.</p></div>' : '') +
+    '<div class="card list"><h3>Пункты</h3>' + rows + '</div><button class="btn bad" onclick="bqDel(\'' + id + '\')">🗑 Удалить банкет</button>');
+}
+function bqHint(k) {
+  return { date: 'Например: завтра, 20.12', names: 'Имя именинника и через / имя родителя', kids: 'Число', p1: 'Время и название, например 14:25-15:05 футбольный квест', cake: 'Например 15:45-16:00 вынос, коронация' }[/^p[1-4]$/.test(k) ? 'p1' : k] || '';
+}
+function bqPicks(k) {
+  if (!BQT) return [];
+  if (k === 'pack') return BQT.packs.map(function (p) { return p.name; });
+  if (k === 'char') return BQT.chars;
+  return [];
+}
+function scrBqField(id, k) {
+  var b = BQ[id], f = BQF.filter(function (x) { return x[0] === k; })[0]; if (!b || !f) return go(-1);
+  var v = bqVal(b, k), picks = bqPicks(k), clear = ['seat', 'char', 'p2', 'p3', 'p4', 'cake', 'notes'].indexOf(k) >= 0 || (k === 'p1' && b.p.filter(Boolean).length > 1);
+  var h = '<div class="card"><label>' + esc(f[1]) + '</label>' + (picks.length ? '<div class="chips">' + picks.map(function (p) { return '<span class="chip" onclick="document.getElementById(\'bq_v\').value=this.textContent">' + esc(p) + '</span>'; }).join('') + '</div>' : '') +
+    (k === 'notes' ? '<textarea id="bq_v">' + esc(v) + '</textarea>' : '<input id="bq_v" value="' + esc(v) + '"' + (k === 'kids' ? ' inputmode="numeric"' : '') + '>') +
+    (bqHint(k) ? '<div class="muted">' + esc(bqHint(k)) + '</div>' : '') + '<button class="btn" onclick="bqSaveField(\'' + id + '\',\'' + k + '\')">Сохранить</button>' +
+    (clear && v ? '<button class="btn sec" onclick="bqSaveField(\'' + id + '\',\'' + k + '\',1)">Убрать этот пункт</button>' : '') + '</div>';
+  page('Исправить пункт', h);
+}
+function bqSaveField(id, k, clear) {
+  var v = clear ? '-' : val('bq_v'), set = {}; if (!v) v = '-';
+  set[k] = v;
+  api('bq_save', { id: id, set: set }).then(function (r) { if (r.ok) { BQ[id] = r.b; done(r, true); } });
+}
+function bqDel(id) { var b = BQ[id]; confirmBox('Удалить банкет ' + (b ? b.kid + ', ' + b.date.slice(0, 5) : '') + '? Если список уже у старших, они получат отмену.', function () { api('bq_del', { id: id }).then(function (r) { if (r.ok) { delete BQ[id]; done(r, true); } }); }); }
+// новый банкет: вставить текстом или заполнить по пунктам
+function scrBqNew(date) {
+  var go2 = function () {
+    var d = date || bqShiftDate(BQD || '', 0);
+    window.C_bqd = date || 'завтра';
+    var packs = BQT ? BQT.packs.map(function (p) { return p.name; }) : [];
+    page('Новый банкет', '<div class="card"><label>Дата</label>' + chips('bqd', [['сегодня', 'Сегодня'], ['завтра', 'Завтра']].concat(date && ['сегодня', 'завтра'].indexOf(date) < 0 ? [[date, date.slice(0, 5)]] : []), date || 'завтра') +
+      '<input id="bq_date" placeholder="или другая дата, например 20.12"></div>' +
+      '<div class="card"><h3>Вставить одним текстом</h3><textarea id="bq_txt" placeholder="' + esc(BQ_EX) + '"></textarea><button class="btn" onclick="bqParse()">Проверить</button></div>' +
+      '<div class="card"><h3>Или по пунктам</h3>' +
+      '<label>Именинник / родитель</label><input id="bn_names" placeholder="Зауре / Дамир">' +
+      '<label>Пакет</label>' + (packs.length ? '<div class="chips">' + packs.map(function (p) { return '<span class="chip" onclick="document.getElementById(\'bn_pack\').value=this.textContent">' + esc(p) + '</span>'; }).join('') + '</div>' : '') + '<input id="bn_pack">' +
+      '<div class="row"><div><label>Посадка</label><input id="bn_seat" placeholder="рест"></div><div><label>Детей</label><input id="bn_kids" inputmode="numeric"></div></div>' +
+      '<label>Персонаж</label><input id="bn_char" list="bn_chars"><datalist id="bn_chars">' + (BQT ? BQT.chars.map(function (c) { return '<option value="' + esc(c) + '">'; }).join('') : '') + '</datalist>' +
+      [1, 2, 3, 4].map(function (i) { return '<label>Программа ' + i + (i > 1 ? ' (если есть)' : '') + '</label><input id="bn_p' + i + '" placeholder="' + (i === 1 ? '14:00-14:25 игры' : '') + '">'; }).join('') +
+      '<label>Торт / коронация</label><input id="bn_cake" placeholder="15:45-16:00 вынос, коронация"><label>Заметки</label><input id="bn_notes">' +
+      '<button class="btn" onclick="bqSaveForm()">Сохранить банкет</button></div>');
+  };
+  if (BQT) go2(); else api('bq_tpl').then(function (r) { if (r.ok) BQT = r.tpl; go2(); });
+}
+function bqDateIn() { return val('bq_date') || window.C_bqd || 'завтра'; }
+function bqSetOf(b) { var s = { date: bqDateIn(), kid: b.kid, pack: b.pack, kids: b.kids }; ['parent', 'seat', 'char', 'cake', 'notes'].forEach(function (k) { if (b[k]) s[k] = b[k]; }); b.p.forEach(function (p, i) { if (p) s['p' + (i + 1)] = p; }); return s; }
+function bqParse() {
+  var t = val('bq_txt'); if (!t) return toast('Вставьте банкет текстом.');
+  api('bq_parse', { text: t }).then(function (r) {
+    if (!r.ok) return;
+    window.BQ_NEW = r.b;
+    page('Проверьте банкет', '<div class="card">' + bqCardHtml(r.b) + '<div class="muted" style="margin-top:6px">Дата: ' + esc(bqDateIn()) + '</div></div>' +
+      '<button class="btn" onclick="bqSaveParsed()">💾 Сохранить</button><button class="btn sec" onclick="render()">Исправить текст</button>');
+  });
+}
+function bqSaveParsed() { api('bq_save', { set: bqSetOf(window.BQ_NEW) }).then(function (r) { if (r.ok) { BQ[r.b.id] = r.b; haptic('success'); toast(r.text); S.stack.pop(); render(); } }); }
+function bqSaveForm() {
+  var n = val('bn_names').split('/'), set = { date: bqDateIn(), kid: (n[0] || '').trim() };
+  if (n.length > 1) set.parent = n.slice(1).join('/').trim();
+  [['pack', 'bn_pack'], ['seat', 'bn_seat'], ['kids', 'bn_kids'], ['char', 'bn_char'], ['p1', 'bn_p1'], ['p2', 'bn_p2'], ['p3', 'bn_p3'], ['p4', 'bn_p4'], ['cake', 'bn_cake'], ['notes', 'bn_notes']].forEach(function (x) { var v = val(x[1]); if (v) set[x[0]] = v; });
+  if (!set.kid) return toast('Напишите имя именинника.');
+  api('bq_save', { set: set }).then(function (r) { if (r.ok) { BQ[r.b.id] = r.b; done(r, true); } });
+}
+// шаблон парка: каждый пункт меняется отдельно
+function scrBqTpl(pi) {
+  var q = pi != null ? { pi: pi } : {};
+  api('bq_tpl', q).then(function (r) {
+    if (!r.ok) return;
+    var t = BQT = r.tpl, edit = bqRole() === 'БМ';
+    var h = !t.ok ? '<div class="card"><b>' + (t.draft ? 'Черновик' : 'Ещё не подтверждён') + '</b><div class="muted">' + (t.draft ? 'Собран по сайту парка и материалам аниматоров. ' : '') + 'Проверьте пункты и нажмите «Всё верно».</div></div>' : '';
+    h += '<div class="card list"><h3>Пакеты и цены</h3>' + t.packs.map(function (p, i) {
+      return '<div class="it' + (edit ? ' click" onclick="show(scrBqPack,[' + i + '])' : '') + '"><div class="grow"><b>' + esc(p.name) + '</b><div class="sub">' + esc(p.price || 'цена не указана') + (p.inc ? ' · ' + esc(p.inc) : '') + '</div></div>' + (edit ? '<div>›</div>' : '') + '</div>';
+    }).join('') + (edit ? '<div class="it click" onclick="show(scrBqPack,[-1])"><div class="grow">➕ Добавить пакет</div></div>' : '') + '</div>';
+    h += bqListCard('Программы', 'progs', t.progs, edit) + bqListCard('Персонажи', 'chars', t.chars, edit);
+    h += '<div class="card"><h3>Как вы записываете банкет</h3>' + (edit ? '<textarea id="bt_how">' + esc(t.how) + '</textarea><button class="btn sec" onclick="bqTplSet({what:\'how\',value:val(\'bt_how\')})">Сохранить этот пункт</button>' : '<p>' + esc(t.how) + '</p>') + '</div>';
+    if (edit && !t.ok) h += '<button class="btn" onclick="bqTplSet({what:\'ok\'})">✅ Всё верно, сохранить шаблон</button>';
+    page('Шаблон: ' + t.park, h);
+  });
+}
+function bqListCard(title, what, arr, edit) {
+  return '<div class="card"><h3>' + title + '</h3><div class="chips">' + (arr.length ? arr.map(function (x, i) { return '<span class="chip">' + esc(x) + (edit ? ' <b onclick="bqListDel(\'' + what + '\',' + i + ')">×</b>' : '') + '</span>'; }).join('') : '<span class="muted">не указаны</span>') + '</div>' +
+    (edit ? '<div class="row"><input id="bt_' + what + '" placeholder="Добавить, можно через запятую"><button class="btn sec" style="flex:0 0 auto;width:auto;margin-top:0;padding:10px 14px" onclick="bqListAdd(\'' + what + '\')">+</button></div>' : '') + '</div>';
+}
+function bqListDel(what, i) { var a = BQT[what].slice(); a.splice(i, 1); bqTplSet({ what: what, value: a.join('\n') }); }
+function bqListAdd(what) { var v = val('bt_' + what); if (!v) return; bqTplSet({ what: what, value: BQT[what].concat(v.split(/\s*,\s*/)).join('\n') }); }
+function bqTplKeep(t) { BQT = t; cPut('bq_tpl{}', { ok: true, tpl: t }); } // свежий шаблон сразу на экран, без старой копии
+function bqTplSet(q, back) { api('bq_tpl_set', q).then(function (r) { if (r.ok) { bqTplKeep(r.tpl); done(r, back); if (!back) render(true); } }); }
+function scrBqPack(i) {
+  var p = i >= 0 ? BQT.packs[i] : { name: '', price: '', inc: '' };
+  page(i >= 0 ? 'Пакет ' + p.name : 'Новый пакет', '<div class="card"><label>Название</label><input id="bp_n" value="' + esc(p.name) + '">' +
+    '<label>Цена</label><input id="bp_p" value="' + esc(p.price) + '" placeholder="42 000 будни / 56 000 выходные">' +
+    '<label>Что входит</label><textarea id="bp_i">' + esc(p.inc) + '</textarea><button class="btn" onclick="bqPackSave(' + i + ')">Сохранить</button>' +
+    (i >= 0 ? '<button class="btn bad" onclick="confirmBox(\'Удалить пакет ' + esc(p.name).replace(/'/g, '') + '?\',function(){bqTplSet({what:\'pack_del\',i:' + i + '},1)})">Удалить пакет</button>' : '') + '</div>');
+}
+function bqPackSave(i) {
+  var n = val('bp_n'), pr = val('bp_p'), inc = val('bp_i');
+  if (!n) return toast('Нужно название пакета.');
+  if (i < 0) return bqTplSet({ what: 'pack_add', value: n, price: pr, inc: inc }, 1);
+  var p = BQT.packs[i], L = [];
+  if (n !== p.name) L.push({ what: 'pack', i: i, key: 'name', value: n });
+  if (pr !== p.price) L.push({ what: 'pack', i: i, key: 'price', value: pr });
+  if (inc !== p.inc) L.push({ what: 'pack', i: i, key: 'inc', value: inc });
+  if (!L.length) return go(-1);
+  L.reduce(function (pr2, q) { return pr2.then(function (ok) { return ok === false ? false : api('bq_tpl_set', q).then(function (r) { if (r.ok) bqTplKeep(r.tpl); return r.ok; }); }); }, Promise.resolve(true))
+    .then(function (ok) { if (ok) { haptic('success'); toast('Сохранено.'); go(-1); } });
+}
+// старший: кто ведёт банкет
+function scrBqAssign(id) {
+  var b = BQ[id]; if (!b) return go(-1);
+  window.M_bqa = {}; b.animIds.forEach(function (x) { window.M_bqa[x] = true; });
+  page('Кто ведёт банкет', '<div class="card">' + bqCardHtml(b) + '</div><div class="card"><h3>Аниматоры</h3><div class="muted">Сначала те, кто в графике на ' + esc(b.date.slice(0, 5)) + '.</div><div class="chips">' +
+    BQA.map(function (a) { return '<span class="chip' + (window.M_bqa[a.id] ? ' on' : '') + '" onclick="toggleM(\'bqa\',this,\'' + esc(a.id) + '\')">' + esc(a.name) + (a.shift ? ' · ' + esc(a.time) : ' · не в графике') + '</span>'; }).join('') +
+    '</div><button class="btn" onclick="bqAssignSave(\'' + id + '\')">Сохранить</button></div>');
+}
+function bqAssignSave(id) { api('bq_assign', { id: id, ids: multiVals('bqa') }).then(function (r) { if (r.ok) { BQ[id] = r.b; done(r, true); } }); }
+// аниматор: мои банкеты
+function scrBqMy() {
+  api('bq_my').then(function (r) {
+    if (!r.ok) return;
+    page('Мои банкеты', r.list.length ? r.list.map(function (b) { return '<div class="card"><div class="tag2">' + esc(b.label) + '</div>' + bqCardHtml(b) + '</div>'; }).join('') : '<div class="card"><p class="muted">Вам пока не назначили банкетов.</p></div>');
+  });
+}
+// админ: банкеты и шаблон любого парка
+function scrBqAdmin() {
+  page('Банкеты', '<div class="card"><label>Парк</label>' + parkOpts('bqp') + '<button class="btn" onclick="if(window.C_bqp==null)return toast(\'Выберите парк.\');show(scrBqDay,[\'завтра\',C_bqp])">Банкеты на завтра</button>' +
+    '<button class="btn sec" onclick="if(window.C_bqp==null)return toast(\'Выберите парк.\');show(scrBqTpl,[C_bqp])">Шаблон парка</button></div>');
+}
+function homeBM(r) {
+  var b = r.bq || {};
+  return (b.tplOk === false ? '<div class="card click" onclick="show(scrBqTpl)"><b>📋 Проверьте шаблон банкетов</b><div class="muted">Я собрал черновик: пакеты, цены, программы. Поправьте то, что отличается.</div></div>' : '') +
+    '<div class="card row stats"><div><div class="big">' + (b.today || 0) + '</div><div class="muted">банкетов сегодня</div></div><div><div class="big">' + (b.tomorrow || 0) + '</div><div class="muted">на завтра</div></div></div>' +
+    '<div class="sec">Разделы</div><div class="grid">' + tile('🎂', 'Банкеты на завтра', "show(scrBqDay,['завтра'])", b.tomorrow || '') + tile('➕', 'Новый банкет', "show(scrBqNew,['завтра'])") +
+    tile('📅', 'Банкеты сегодня', "show(scrBqDay,['сегодня'])", b.today || '') + tile('📋', 'Мой шаблон', 'show(scrBqTpl)', b.tplOk === false ? '!' : '') +
+    tile('✉️', 'Арт-менеджеру', 'show(scrWrite)') + tile('📚', 'Материалы', 'show(scrMaterials)') + '</div>';
+}
 function scrNewCode() {
-  page('Новый код', '<div class="card"><label>Роль</label>' + chips('nrole', [['s', 'Старший'], ['u', 'УМ'], ['a', 'Админ']], 's') + '<label>Парк (для старшего и УМ)</label>' + parkOpts('npark') +
+  page('Новый код', '<div class="card"><label>Роль</label>' + chips('nrole', [['s', 'Старший'], ['u', 'УМ'], ['b', 'Банкетный менеджер'], ['a', 'Админ']], 's') + '<label>Парк (для старшего, УМ и банкетного менеджера)</label>' + parkOpts('npark') +
     '<label>Фамилия и имя</label><input id="nc_name"><button class="btn" onclick="api(\'new_code\',{role:C_nrole,pi:C_npark,name:val(\'nc_name\')}).then(function(r){if(r.ok)showCode(r)})">Создать код</button></div>');
 }
 function scrBroadcast() {
