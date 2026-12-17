@@ -82,6 +82,8 @@ textarea{min-height:84px;resize:vertical}
 table{width:100%;border-collapse:collapse;font-size:13.5px}td,th{padding:8px 4px;border-bottom:1px solid var(--line);text-align:left}
 th{color:var(--hint);font-weight:600;font-size:11.5px;text-transform:uppercase;letter-spacing:.5px}
 .num{text-align:right}
+.bar{position:fixed;top:0;left:-40%;width:40%;height:3px;background:var(--accent);box-shadow:0 0 10px var(--accent);z-index:60;animation:bar 1s ease-in-out infinite}
+@keyframes bar{to{left:100%}}
 .tabs{position:fixed;left:0;right:0;bottom:0;z-index:30;background:rgba(12,12,12,.96);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-top:1px solid var(--line);padding:8px 6px calc(8px + env(safe-area-inset-bottom))}
 .tabs .in{max-width:640px;margin:0 auto;display:flex}
 .tabs .tb{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;color:#7a7a7a;cursor:pointer;font-family:var(--head);font-weight:500;font-size:10.5px;letter-spacing:.5px;text-transform:uppercase;user-select:none}
@@ -109,13 +111,59 @@ function loading(on) {
   if (loadN <= 0 && l) { l.remove(); loadN = 0; }
 }
 function haptic(t) { try { tg.HapticFeedback.notificationOccurred(t); } catch (e) {} }
-function api(name, params) {
+// Запрос к серверу. quiet: без затемнения экрана, только тонкая полоска сверху
+function net(name, params, quiet) {
   var body = Object.assign({ api: name, initData: tg ? tg.initData : '' }, params || {});
-  loading(true);
+  if (quiet) bar(true); else loading(true);
   return fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body) })
     .then(function (r) { return r.json(); })
     .catch(function () { return { ok: false, error: 'Нет связи с сервером. Проверьте интернет.' }; })
-    .then(function (r) { loading(false); if (!r.ok && r.error) { toast(r.error); haptic('error'); } return r; });
+    .then(function (r) { if (quiet) bar(false); else loading(false); return r; });
+}
+var barN = 0;
+function bar(on) {
+  barN += on ? 1 : -1; var b = document.getElementById('bar');
+  if (barN > 0 && !b) { b = document.createElement('div'); b.id = 'bar'; b.className = 'bar'; document.body.appendChild(b); }
+  if (barN <= 0 && b) { b.remove(); barN = 0; }
+}
+// Экраны, которые только читают данные: показываем сохранённое сразу и тихо обновляем
+var RD = { home: 1, materials: 1, my_shifts: 1, my_pay: 1, learn: 1, afisha: 1, report_form: 1, check: 1, my_props: 1, anims: 1, graph: 1, approvals: 1, now: 1, pay: 1,
+  park_today: 1, park_week: 1, summary: 1, missing: 1, kpi: 1, poll_sum: 1, parks: 1, park: 1, staff: 1, bc_counts: 1, afi_status: 1, reqs: 1 };
+var FRESH = 20000; // 20 секунд данные считаются свежими, сервер не спрашиваем
+var CK = 'mk1_' + ((tg && tg.initDataUnsafe && tg.initDataUnsafe.user && tg.initDataUnsafe.user.id) || '0') + '_';
+function cGet(k) { try { return JSON.parse(localStorage.getItem(CK + k) || 'null'); } catch (e) { return null; } }
+function cPut(k, d) { try { localStorage.setItem(CK + k, JSON.stringify({ t: Date.now(), d: d })); } catch (e) {} }
+function cStale() { // после любого действия: всё сохранённое обновится при следующем показе, главный экран загрузится заново
+  try { Object.keys(localStorage).forEach(function (k) { if (k.indexOf(CK) !== 0) return; if (k === CK + 'home{}') return localStorage.removeItem(k); var o = JSON.parse(localStorage.getItem(k)); o.t = 0; localStorage.setItem(k, JSON.stringify(o)); }); } catch (e) {}
+}
+function api(name, params) {
+  if (!RD[name]) return net(name, params).then(function (r) { if (r.ok) cStale(); else if (r.error) { toast(r.error); haptic('error'); } return r; });
+  var key = name + JSON.stringify(params || {}), c = cGet(key);
+  if (c && Date.now() - c.t < FRESH) return Promise.resolve(c.d);
+  if (c) {
+    var top = S.stack[S.stack.length - 1];
+    net(name, params, true).then(function (r) {
+      if (!r.ok) return;
+      cPut(key, r);
+      // перерисовываем, только если человек ещё на этом экране и ничего не вводит
+      if (JSON.stringify(r) !== JSON.stringify(c.d) && S.stack[S.stack.length - 1] === top && !$app.querySelector('input,textarea')) render(true);
+    });
+    return Promise.resolve(c.d);
+  }
+  return net(name, params).then(function (r) { if (r.ok) cPut(key, r); else if (r.error) { toast(r.error); haptic('error'); } return r; });
+}
+// Заранее подгружаем экраны нижнего меню, чтобы они открывались сразу
+function prefetch(role) {
+  var L = role === 'аниматор' ? [['my_shifts'], ['my_pay', { month: '' }], ['materials']] :
+    role === 'старший' ? [['report_form'], ['graph', { week: 0, pi: undefined }], ['now'], ['materials']] :
+    role === 'УМ' ? [['park_today'], ['park_week'], ['materials']] : [['parks'], ['now'], ['pay', { month: '' }]];
+  L.reduce(function (p, a) {
+    return p.then(function () {
+      var key = a[0] + JSON.stringify(a[1] || {}), c = cGet(key);
+      if (c && Date.now() - c.t < 60000) return;
+      return net(a[0], a[1], true).then(function (r) { if (r.ok) cPut(key, r); });
+    });
+  }, new Promise(function (res) { setTimeout(res, 600); }));
 }
 function done(r, back) { if (r.ok) { haptic('success'); if (r.text) toast(r.text); if (back) go(-1); } return r; }
 function confirmBox(text, cb) { if (tg && tg.showConfirm) tg.showConfirm(text, function (ok) { if (ok) cb(); }); else if (confirm(text)) cb(); }
@@ -123,9 +171,9 @@ function confirmBox(text, cb) { if (tg && tg.showConfirm) tg.showConfirm(text, f
 // навигация
 function show(fn, args) { S.stack.push({ fn: fn, args: args || [] }); render(); }
 function go(n) { if (n < 0) S.stack.pop(); render(); }
-function render() {
+function render(soft) {
   var top = S.stack[S.stack.length - 1];
-  window.scrollTo(0, 0);
+  if (!soft) window.scrollTo(0, 0);
   if (tg && tg.BackButton) { if (S.stack.length > 1) tg.BackButton.show(); else tg.BackButton.hide(); }
   top.fn.apply(null, top.args);
 }
@@ -257,7 +305,8 @@ function money(n) { return String(Math.round(n || 0)).replace(/\B(?=(\d{3})+(?!\
 function home() {
   api('home').then(function (r) {
     if (!r.ok) { page('', '<div class="card"><h3>My Kids</h3><p>' + esc(r.error || 'Нет доступа.') + '</p>' + (r.noaccess ? '<p class="muted">Откройте бота, нажмите /start и отправьте личный код от старшего или арт-менеджера.</p>' : '') + '</div>'); return; }
-    S.home = r;
+    var first = !S.home; S.home = r;
+    if (first) prefetch(r.role);
     var h = '<div class="hero">' + SMILE + '<div class="brand">My Kids</div><div class="tag">' + esc(r.role) + (r.park ? ' · ' + esc(r.park) : '') + ' ↗</div><h1>Привет,<br><span>' + esc(String(r.name).split(' ').slice(-1)[0] || r.name) + '!</span></h1>' + BRUSH + '<p>' + esc(r.name) + '</p></div>';
     if (r.role === 'аниматор') h += homeAnim(r);
     else if (r.role === 'старший') h += homeSenior(r);
