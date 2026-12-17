@@ -4,92 +4,108 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <title>My Kids</title>
-<meta name="theme-color" content="#0a0a0a">
+<meta name="theme-color" content="#0b0b0c">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Oswald:wght@500;600;700&family=Rubik+Spray+Paint&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
 :root{
-  --bg:#0a0a0a;--card:#141414;--card2:#1c1c1c;--line:#2a2a2a;--text:#f3f3f3;--hint:#8e8e8e;
-  --accent:#c8f31d;--accent-text:#0a0a0a;--link:#c8f31d;--ok:#c8f31d;--warn:#ffb020;--bad:#ff4458;--r:16px;
-  --head:"Oswald","Arial Narrow",Impact,sans-serif;--spray:"Rubik Spray Paint","Oswald",sans-serif;
+  --bg:#0b0b0c;--card:#141416;--card2:#1b1b1e;--line:rgba(255,255,255,.07);--line2:rgba(255,255,255,.12);--text:#f5f5f7;--hint:#8d8d96;
+  --accent:#f2701f;--accent2:#ff9a3c;--grad:linear-gradient(135deg,#e8522a 0%,#f08a1d 100%);--accent-text:#fff;--link:#ff8a3d;--ok:#3ccf7e;--warn:#ffb020;--bad:#ff5a5f;--r:20px;
+  --head:"Manrope","Inter",-apple-system,system-ui,sans-serif;
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;background:var(--bg);color:var(--text);font:15px/1.45 "Inter",-apple-system,system-ui,"Segoe UI",Roboto,sans-serif}
-body{background:radial-gradient(120% 60% at 100% 0%,rgba(200,243,29,.07),transparent 55%),var(--bg);min-height:100vh}
-#app{max-width:640px;margin:0 auto;padding:14px 14px 112px}
-.hero{position:relative;overflow:hidden;border-radius:22px;padding:18px 18px 20px;margin-bottom:16px;border:1px solid var(--line);
-  background:radial-gradient(90% 80% at 105% -10%,rgba(200,243,29,.22),transparent 55%),linear-gradient(160deg,#171717,#0d0d0d)}
-.hero .brand{font-family:var(--spray);color:var(--accent);font-size:26px;line-height:1;letter-spacing:.5px}
-.hero .smile{position:absolute;top:12px;right:12px;width:62px;height:62px;color:var(--accent);opacity:.95}
-.hero .tag{display:inline-flex;align-items:center;gap:6px;margin-top:16px;font-family:var(--head);font-weight:600;font-size:13px;letter-spacing:.6px;text-transform:uppercase;color:var(--accent);transform:skew(-6deg)}
-.hero h1{margin:6px 0 0;font-family:var(--head);font-weight:700;font-size:40px;line-height:.98;text-transform:uppercase;letter-spacing:.3px;color:#fff}
-.hero h1 span{display:inline-block;color:var(--accent);transform:skew(-8deg);text-shadow:0 0 22px rgba(200,243,29,.25)}
-.hero .brush{display:block;width:170px;height:12px;margin:6px 0 0;color:var(--accent)}
-.hero p{margin:10px 0 0;color:#cfcfcf;font-size:14px}
-.hero .pill{display:inline-block;margin-top:12px;padding:5px 12px;border-radius:8px;background:var(--accent);color:var(--accent-text);font-family:var(--head);font-weight:600;font-size:13px;letter-spacing:.5px;text-transform:uppercase}
-.sec{display:flex;justify-content:space-between;align-items:baseline;margin:18px 2px 10px;font-family:var(--head);font-weight:600;font-size:18px;text-transform:uppercase;letter-spacing:.5px}
-.sec span{font-family:"Inter",sans-serif;font-size:12px;color:var(--accent);text-transform:none;letter-spacing:0;font-weight:500}
-.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:15px;margin-bottom:12px}
-.card.click{cursor:pointer}.card.click:active{border-color:var(--accent)}
-.card h3{margin:0 0 10px;font-family:var(--head);font-weight:600;font-size:16px;text-transform:uppercase;letter-spacing:.5px}
+html,body{margin:0;background:var(--bg);color:var(--text);font:15px/1.45 "Inter",-apple-system,system-ui,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+body{background:radial-gradient(90% 40% at 50% -5%,rgba(242,112,31,.10),transparent 60%),var(--bg);min-height:100vh}
+#app{max-width:640px;margin:0 auto;padding:14px 16px 116px}
+.hero{position:relative;overflow:hidden;border-radius:26px;min-height:236px;margin-bottom:14px;border:1px solid var(--line);background-color:#121214;background-size:cover;background-position:center 35%;display:flex;flex-direction:column;justify-content:space-between;padding:16px 18px 18px}
+.hero::after{content:"";position:absolute;left:-20%;right:-20%;bottom:-60px;height:120px;background:radial-gradient(50% 60% at 50% 50%,rgba(242,112,31,.28),transparent 70%);pointer-events:none}
+.hero .top{position:relative;z-index:1;display:flex;justify-content:space-between;align-items:center}
+.brand{display:flex;align-items:center;gap:8px;font-family:var(--head);font-weight:800;font-size:16px;letter-spacing:-.2px;color:#fff}
+.logo{width:30px;height:30px;border-radius:10px;background:var(--grad);display:flex;align-items:center;justify-content:center;box-shadow:0 4px 16px rgba(242,112,31,.45)}
+.logo svg{width:18px;height:18px;color:#fff}
+.hero .pill,.pillw{padding:6px 12px;border-radius:999px;background:rgba(255,255,255,.12);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.16);font-size:12.5px;font-weight:600;color:#fff}
+.hero .bot{position:relative;z-index:1}
+.hero .hi{font-size:14px;color:rgba(255,255,255,.75);font-weight:500}
+.hero h1{margin:2px 0 0;font-family:var(--head);font-weight:800;font-size:34px;line-height:1.05;letter-spacing:-.8px;color:#fff}
+.hero p{margin:6px 0 0;color:rgba(255,255,255,.72);font-size:13.5px}
+.sec{display:flex;justify-content:space-between;align-items:baseline;margin:22px 4px 10px;font-family:var(--head);font-weight:700;font-size:17px;letter-spacing:-.2px;color:#fff}
+.sec span{font-family:"Inter",sans-serif;font-size:12.5px;color:var(--hint);font-weight:500}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px;margin-bottom:12px}
+.card.click{cursor:pointer;transition:border-color .15s}.card.click:active{border-color:var(--accent)}
+.card h3{margin:0 0 10px;font-family:var(--head);font-weight:700;font-size:16.5px;letter-spacing:-.2px}
 .card p{margin:0 0 10px}.card p:last-child{margin-bottom:0}
-.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:12px}
-.tile{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 6px 12px;text-align:center;cursor:pointer;position:relative;user-select:none;transition:border-color .15s,transform .1s}
-.tile:active{transform:scale(.96);border-color:var(--accent)}
-.tile .ic{height:32px;display:flex;align-items:center;justify-content:center;color:var(--accent);font-size:26px;line-height:1}
-.tile .ic svg{width:30px;height:30px}
-.tile .t{font-family:var(--head);font-weight:500;font-size:12.5px;line-height:1.2;margin-top:9px;text-transform:uppercase;letter-spacing:.4px;color:#e9e9e9}
-.badge{position:absolute;top:7px;right:7px;min-width:20px;height:20px;padding:0 6px;border-radius:10px;background:var(--bad);color:#fff;font-size:11.5px;font-weight:700;line-height:20px}
-.badge.ok{background:var(--accent);color:var(--accent-text)}
-.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;border:0;border-radius:12px;padding:14px;font-family:var(--head);font-weight:600;font-size:16px;letter-spacing:.6px;text-transform:uppercase;background:var(--accent);color:var(--accent-text);cursor:pointer;margin-top:10px;box-shadow:0 6px 18px rgba(200,243,29,.18)}
-.btn:active{transform:scale(.98)}
-.btn.sec{background:transparent;color:var(--text);border:1px solid #3a3a3a;box-shadow:none}
-.btn.bad{background:var(--bad);color:#fff;box-shadow:0 6px 18px rgba(255,68,88,.2)}
-.btn.ok{background:var(--accent);color:var(--accent-text)}
-.btn:disabled{opacity:.4;box-shadow:none}
+.card.warnc{border-color:rgba(242,112,31,.45);background:linear-gradient(135deg,rgba(242,112,31,.14),rgba(242,112,31,.03))}
+.grid{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:2px 0;margin-bottom:12px;overflow:hidden}
+.tile{display:flex;align-items:center;gap:13px;padding:12px 14px;cursor:pointer;position:relative;user-select:none;transition:background .15s}
+.tile+.tile::before{content:"";position:absolute;top:0;left:65px;right:0;height:1px;background:var(--line)}
+.tile:active{background:rgba(255,255,255,.04)}
+.tile .ic{flex:none;width:38px;height:38px;border-radius:12px;display:flex;align-items:center;justify-content:center;background:rgba(242,112,31,.12);color:var(--accent2);font-size:19px;line-height:1}
+.tile .ic svg{width:20px;height:20px}
+.tile .tx{flex:1;min-width:0}
+.tile .t{font-weight:600;font-size:15px;color:#f3f3f5;line-height:1.25}
+.tile .s{font-size:12.5px;color:var(--hint);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tile .chev{flex:none;width:16px;height:16px;color:#55555c}
+.badge{flex:none;min-width:22px;height:22px;padding:0 7px;border-radius:11px;background:var(--grad);color:#fff;font-size:12px;font-weight:700;line-height:22px;text-align:center;box-shadow:0 2px 10px rgba(242,112,31,.35)}
+.badge.ok{background:rgba(60,207,126,.14);color:var(--ok);box-shadow:none}
+.feat{position:relative;overflow:hidden;border-radius:var(--r);min-height:132px;margin-bottom:12px;border:1px solid var(--line);background-size:cover;background-position:center;display:flex;align-items:flex-end;padding:16px;cursor:pointer}
+.feat::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(11,11,12,.92) 0%,rgba(11,11,12,.6) 55%,rgba(11,11,12,.15) 100%)}
+.feat>*{position:relative}
+.feat .ft{font-family:var(--head);font-weight:800;font-size:19px;letter-spacing:-.3px;color:#fff}
+.feat .fs{font-size:13px;color:rgba(255,255,255,.72);margin-top:3px}
+.feat .go{position:absolute;right:16px;bottom:16px;width:40px;height:40px;border-radius:50%;background:var(--grad);display:flex;align-items:center;justify-content:center;box-shadow:0 6px 20px rgba(242,112,31,.5)}
+.feat .go svg{width:18px;height:18px;color:#fff}
+.feat:active{transform:scale(.99)}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;border:0;border-radius:16px;padding:15px;font-family:var(--head);font-weight:700;font-size:15.5px;letter-spacing:-.1px;background:var(--grad);color:#fff;cursor:pointer;margin-top:10px;box-shadow:0 8px 24px rgba(242,112,31,.32),inset 0 1px 0 rgba(255,255,255,.18)}
+.btn:active{transform:scale(.985)}
+.btn.sec{background:#f5f5f7;color:#0b0b0c;box-shadow:none;border-radius:999px}
+.btn.bad{background:transparent;color:#ff7b80;border:1px solid rgba(255,90,95,.45);box-shadow:none}
+.btn.ok{background:var(--grad);color:#fff}
+.btn:disabled{opacity:.38;box-shadow:none}
 .row{display:flex;gap:8px}.row>*{flex:1}
 .list .it{display:flex;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid var(--line)}
 .list .it:last-child{border-bottom:0}.it .grow{flex:1;min-width:0}.it .sub{color:var(--hint);font-size:13px}
 .it.click{cursor:pointer}.it.click:active{opacity:.7}
-.chip{display:inline-block;padding:4px 10px;border-radius:8px;font-size:12.5px;background:var(--card2);border:1px solid var(--line);color:var(--text);margin:2px 4px 2px 0}
-.chip.ok{background:rgba(200,243,29,.12);border-color:rgba(200,243,29,.35);color:var(--accent)}
-.chip.bad{background:rgba(255,68,88,.12);border-color:rgba(255,68,88,.35);color:#ff7a89}
-.chip.warn{background:rgba(255,176,32,.12);border-color:rgba(255,176,32,.35);color:#ffc35a}
+.chip{display:inline-block;padding:4px 10px;border-radius:999px;font-size:12.5px;background:var(--card2);border:1px solid var(--line);color:var(--text);margin:2px 4px 2px 0}
+.chip.ok{background:rgba(60,207,126,.12);border-color:rgba(60,207,126,.3);color:#5fe09a}
+.chip.bad{background:rgba(255,90,95,.12);border-color:rgba(255,90,95,.35);color:#ff8a8e}
+.chip.warn{background:rgba(242,112,31,.12);border-color:rgba(242,112,31,.35);color:var(--accent2)}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
-.chips .chip{cursor:pointer;padding:8px 13px;font-size:13.5px}
-.bqp{margin:8px 0;line-height:1.55}.bqnav{align-items:center}.bqnav .btn{flex:0 0 48px;margin-top:0;padding:10px}.bqday{text-align:center}.tag2{color:var(--accent);font-family:var(--head);font-weight:600;font-size:13px;text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px}
-.chip.on,.chips .chip.on{background:var(--accent);border-color:var(--accent);color:var(--accent-text);font-weight:600}
-label{display:block;font-size:12px;color:var(--hint);margin:12px 0 5px;text-transform:uppercase;letter-spacing:.6px;font-weight:600}
-input,textarea,select{width:100%;border:1px solid var(--line);border-radius:12px;padding:12px;font:inherit;background:#0f0f0f;color:var(--text);outline:none}
-input:focus,textarea:focus{border-color:var(--accent)}
-input::placeholder,textarea::placeholder{color:#5f5f5f}
-textarea{min-height:84px;resize:vertical}
+.chips .chip{cursor:pointer;padding:9px 15px;font-size:13.5px;font-weight:500}
+.bqp{margin:8px 0;line-height:1.55}.bqnav{align-items:center}.bqnav .btn{flex:0 0 50px;margin-top:0;padding:11px}.bqday{text-align:center;font-family:var(--head);font-weight:700}.tag2{color:var(--accent2);font-weight:600;font-size:12.5px;margin-bottom:6px}
+.chip.on,.chips .chip.on{background:#f5f5f7;border-color:#f5f5f7;color:#0b0b0c;font-weight:600}
+label{display:block;font-size:12.5px;color:var(--hint);margin:14px 0 6px;font-weight:500}
+input,textarea,select{width:100%;border:1px solid var(--line2);border-radius:14px;padding:13px 14px;font:inherit;background:#0f0f11;color:var(--text);outline:none;transition:border-color .15s,box-shadow .15s}
+input:focus,textarea:focus{border-color:var(--accent);box-shadow:0 0 0 4px rgba(242,112,31,.14)}
+input::placeholder,textarea::placeholder{color:#5b5b62}
+textarea{min-height:88px;resize:vertical}
 .muted{color:var(--hint);font-size:13px}
-.big{font-family:var(--head);font-weight:700;font-size:30px;line-height:1.1}
-.stats .big{color:var(--accent)}
-.html{white-space:pre-wrap;word-wrap:break-word}.html b{color:var(--accent)}
-.status{display:flex;align-items:center;gap:12px}.dot{width:12px;height:12px;flex:none;border-radius:50%;background:#4a4a4a}
-.dot.on{background:var(--accent);box-shadow:0 0 0 6px rgba(200,243,29,.16),0 0 14px rgba(200,243,29,.6)}
-.thumbs{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.thumbs img{width:64px;height:64px;object-fit:cover;border-radius:10px;border:1px solid var(--line)}
-.toast{position:fixed;left:50%;bottom:92px;transform:translateX(-50%);background:#1a1a1a;border:1px solid var(--accent);color:#fff;padding:11px 16px;border-radius:12px;max-width:90%;z-index:50;font-size:14px;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+.big{font-family:var(--head);font-weight:800;font-size:28px;line-height:1.1;letter-spacing:-.6px}
+.stats{gap:0}.stats>div{padding:0 4px}.stats>div+div{border-left:1px solid var(--line);padding-left:14px}
+.stats .big{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.html{white-space:pre-wrap;word-wrap:break-word}.html b{color:#fff}
+.status{display:flex;align-items:center;gap:12px}.dot{width:12px;height:12px;flex:none;border-radius:50%;background:#45454b}
+.dot.on{background:var(--accent);box-shadow:0 0 0 6px rgba(242,112,31,.16),0 0 16px rgba(242,112,31,.7)}
+.thumbs{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.thumbs img{width:64px;height:64px;object-fit:cover;border-radius:12px;border:1px solid var(--line)}
+.toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:#1c1c1f;border:1px solid var(--line2);color:#fff;padding:12px 18px;border-radius:14px;max-width:90%;z-index:50;font-size:14px;box-shadow:0 12px 34px rgba(0,0,0,.55)}
 .loader{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.45);z-index:40}
-.spin{width:40px;height:40px;border-radius:50%;border:4px solid #2a2a2a;border-top-color:var(--accent);animation:s .8s linear infinite}
+.spin{width:40px;height:40px;border-radius:50%;border:4px solid #2a2a2e;border-top-color:var(--accent);animation:s .8s linear infinite}
 @keyframes s{to{transform:rotate(360deg)}}
-.back{display:inline-block;color:var(--accent);margin:2px 0 12px;cursor:pointer;font-family:var(--head);font-weight:500;font-size:14px;text-transform:uppercase;letter-spacing:.6px}
-.title{font-family:var(--head);font-weight:700;font-size:28px;line-height:1.05;text-transform:uppercase;letter-spacing:.3px;margin:0 0 16px}
-.title::after{content:"";display:block;width:56px;height:4px;margin-top:8px;border-radius:2px;background:var(--accent);transform:skew(-20deg)}
-table{width:100%;border-collapse:collapse;font-size:13.5px}td,th{padding:8px 4px;border-bottom:1px solid var(--line);text-align:left}
-th{color:var(--hint);font-weight:600;font-size:11.5px;text-transform:uppercase;letter-spacing:.5px}
+.back{display:inline-flex;align-items:center;gap:4px;color:var(--hint);margin:2px 0 12px;cursor:pointer;font-weight:500;font-size:14px}
+.title{font-family:var(--head);font-weight:800;font-size:27px;line-height:1.1;letter-spacing:-.6px;margin:0 0 16px}
+table{width:100%;border-collapse:collapse;font-size:13.5px}td,th{padding:9px 4px;border-bottom:1px solid var(--line);text-align:left}
+th{color:var(--hint);font-weight:500;font-size:12px}
 .num{text-align:right}
-.bar{position:fixed;top:0;left:-40%;width:40%;height:3px;background:var(--accent);box-shadow:0 0 10px var(--accent);z-index:60;animation:bar 1s ease-in-out infinite}
+.bar{position:fixed;top:0;left:-40%;width:40%;height:3px;background:var(--grad);box-shadow:0 0 10px var(--accent);z-index:60;animation:bar 1s ease-in-out infinite}
 @keyframes bar{to{left:100%}}
-.tabs{position:fixed;left:0;right:0;bottom:0;z-index:30;background:rgba(12,12,12,.96);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-top:1px solid var(--line);padding:8px 6px calc(8px + env(safe-area-inset-bottom))}
-.tabs .in{max-width:640px;margin:0 auto;display:flex}
-.tabs .tb{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;color:#7a7a7a;cursor:pointer;font-family:var(--head);font-weight:500;font-size:10.5px;letter-spacing:.5px;text-transform:uppercase;user-select:none}
-.tabs .tb svg{width:23px;height:23px}
-.tabs .tb.on{color:var(--accent)}
+.tabs{position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:30;max-width:620px;margin:0 auto;background:rgba(22,22,25,.88);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid var(--line2);border-radius:24px;padding:7px 6px;box-shadow:0 14px 40px rgba(0,0,0,.55)}
+.tabs .in{display:flex}
+.tabs .tb{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;color:#7d7d85;cursor:pointer;font-weight:500;font-size:10.5px;padding:6px 0;border-radius:16px;user-select:none;transition:color .15s,background .15s}
+.tabs .tb svg{width:22px;height:22px}
+.tabs .tb.on{color:#fff;background:rgba(242,112,31,.16)}
+.tabs .tb.on svg{color:var(--accent2)}
+.dots{display:flex;gap:6px;justify-content:center;margin:14px 0 4px}.dots i{width:6px;height:6px;border-radius:3px;background:#3a3a40}.dots i.on{width:18px;background:var(--grad)}
 </style>
 </head>
 <body>
@@ -97,7 +113,7 @@ th{color:var(--hint);font-weight:600;font-size:11.5px;text-transform:uppercase;l
 <script>
 // Адрес сервера (веб-приложение Apps Script бота)
 var API = 'https://script.google.com/macros/s/AKfycby-BRdaA6EsMN-N_9EDUDfEjaDjIOzdGvCJprmT7c8m2zCiJzCMBWMCJL-1GdgWFVIz/exec';
-var tg = window.Telegram && Telegram.WebApp; if (tg) { tg.ready(); tg.expand(); try { tg.setHeaderColor('#0a0a0a'); tg.setBackgroundColor('#0a0a0a'); if (tg.setBottomBarColor) tg.setBottomBarColor('#0c0c0c'); } catch (e) {} }
+var tg = window.Telegram && Telegram.WebApp; if (tg) { tg.ready(); tg.expand(); try { tg.setHeaderColor('#0b0b0c'); tg.setBackgroundColor('#0b0b0c'); if (tg.setBottomBarColor) tg.setBottomBarColor('#0c0c0c'); } catch (e) {} }
 var S = { home: null, stack: [] };
 var $app = document.getElementById('app');
 
@@ -280,8 +296,23 @@ var EM = { '📊': 'chart', '📅': 'cal', '🗓': 'cal', '✉️': 'mail', '�
   '🟢': 'online', '🔔': 'bell', '🎭': 'users', '👥': 'users', '⏱': 'clock', '📦': 'box', '✅': 'check', '🧰': 'tool', '📍': 'pin', '🏢': 'park', '⏳': 'wait',
   '📈': 'trend', '🔑': 'key', '📢': 'mega', '📣': 'mega', '💬': 'chat', '🎂': 'cake', '➕': 'plus' };
 function icon(k) { return IP[k] ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' + IP[k] + '</svg>' : ''; }
-var SMILE = '<svg class="smile" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"><path d="M32 6a24 24 0 1 0 0.01 0"/><path d="M23 25v4M41 25v4"/><path d="M20 37c4 7 20 7 24 0"/><path d="M17 50v8M26 55v6M44 53v7M50 47v5" stroke-width="3.6"/></svg>';
-var BRUSH = '<svg class="brush" viewBox="0 0 170 12" preserveAspectRatio="none"><path d="M2 8c40-5 95-7 166-4" stroke="currentColor" stroke-width="4" fill="none" stroke-linecap="round"/></svg>';
+// фото: Unsplash, свободная лицензия
+var IMG = {
+  mtn: 'https://images.unsplash.com/photo-1762025501045-17a2541ad84f?fm=jpg&q=70&w=1200&auto=format&fit=crop',
+  balloons: 'https://images.unsplash.com/photo-1530103862676-de8c9debad1d?fm=jpg&q=70&w=1000&auto=format&fit=crop',
+  bokeh: 'https://images.unsplash.com/photo-1532446997697-0b92fdc456fe?fm=jpg&q=70&w=1000&auto=format&fit=crop',
+  confetti: 'https://images.unsplash.com/photo-1513151233558-d860c5398176?fm=jpg&q=70&w=1000&auto=format&fit=crop'
+};
+var LOGO = '<div class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 20 9 8l4 6 3-4 6 10z"/><path d="M9 8V3l4 1.5L9 6"/></svg></div>';
+var CHEV = '<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg>';
+var ARROW = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
+function hello() { var h = new Date().getHours(); return h < 5 ? 'Доброй ночи' : h < 12 ? 'Доброе утро' : h < 18 ? 'Добрый день' : 'Добрый вечер'; }
+function hero(top, hi, name, sub) {
+  return '<div class="hero" style="background-image:linear-gradient(180deg,rgba(11,11,12,.15) 0%,rgba(11,11,12,.35) 45%,rgba(11,11,12,.92) 100%),url(\'' + IMG.mtn + '\')"><div class="top"><div class="brand">' + LOGO + 'My Kids</div>' + (top ? '<div class="pill">' + esc(top) + '</div>' : '') + '</div>' +
+    '<div class="bot"><div class="hi">' + esc(hi) + '</div><h1>' + esc(name) + '</h1>' + (sub ? '<p>' + esc(sub) + '</p>' : '') + '</div></div>';
+}
+function feat(img, t, s, onclick) { return '<div class="feat" style="background-image:url(\'' + IMG[img] + '\')" onclick="' + onclick + '"><div><div class="ft">' + esc(t) + '</div>' + (s ? '<div class="fs">' + esc(s) + '</div>' : '') + '</div><div class="go">' + ARROW + '</div></div>'; }
+function grp(t, rows) { return rows ? '<div class="sec">' + esc(t) + '</div><div class="grid">' + rows + '</div>' : ''; }
 
 // нижнее меню: своё для каждой роли
 function tabsFor(r) {
@@ -302,7 +333,7 @@ function drawTabs() {
 }
 function tabGo(i) { var t = S.tabs[i]; tgSel(); S.stack = S.stack.slice(0, 1); if (i === 0) render(); else show(t[2], t[3]); }
 function tgSel() { try { tg.HapticFeedback.selectionChanged(); } catch (e) {} }
-function tile(ic, t, onclick, badge, ok) { return '<div class="tile" onclick="' + onclick + '"><div class="ic">' + (EM[ic] ? icon(EM[ic]) : ic) + '</div><div class="t">' + esc(t) + '</div>' + (badge ? '<span class="badge' + (ok ? ' ok' : '') + '">' + esc(badge) + '</span>' : '') + '</div>'; }
+function tile(ic, t, onclick, badge, ok, sub) { return '<div class="tile" onclick="' + onclick + '"><div class="ic">' + (EM[ic] ? icon(EM[ic]) : ic) + '</div><div class="tx"><div class="t">' + esc(t) + '</div>' + (sub ? '<div class="s">' + esc(sub) + '</div>' : '') + '</div>' + (badge ? '<span class="badge' + (ok ? ' ok' : '') + '">' + esc(badge) + '</span>' : '') + CHEV + '</div>'; }
 function htmlScreen(title, apiName, params) { api(apiName, params).then(function (r) { page(title, r.ok ? '<div class="card html">' + safeHtml(r.html) + '</div>' : ''); }); }
 function money(n) { return String(Math.round(n || 0)).replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + ' ₸'; }
 
@@ -312,11 +343,12 @@ function home() {
     if (!r.ok) { page('', '<div class="card"><h3>My Kids</h3><p>' + esc(r.error || 'Нет доступа.') + '</p>' + (r.noaccess ? '<p class="muted">Откройте бота, нажмите /start и отправьте личный код от старшего или арт-менеджера.</p>' : '') + '</div>'); return; }
     var first = !S.home; S.home = r;
     if (first) prefetch(r.role);
-    var h = '<div class="hero">' + SMILE + '<div class="brand">My Kids</div><div class="tag">' + esc(r.role) + (r.park ? ' · ' + esc(r.park) : '') + ' ↗</div><h1>Привет,<br><span>' + esc(String(r.name).split(' ').slice(-1)[0] || r.name) + '!</span></h1>' + BRUSH + '<p>' + esc(r.name) + '</p></div>';
+    var first = String(r.name).split(' ').slice(-1)[0] || r.name;
+    var h = hero(r.role + (r.park && r.park !== '—' ? ' · ' + r.park : ''), hello() + ',', first, r.name !== first ? r.name : '');
     if (r.role === 'аниматор') h += homeAnim(r);
     else if (r.role === 'старший') h += homeSenior(r);
-    else if (r.role === 'УМ') h += '<div class="sec">Разделы</div><div class="grid">' + tile('📊', 'Отчёт парка сегодня', "show(scrHtml,['Отчёт за сегодня','park_today'])") + tile('📅', 'Отчёты за 7 дней', "show(scrHtml,['За 7 дней','park_week'])") +
-      tile('✉️', 'Написать арт-менеджеру', 'show(scrWrite)') + tile('📚', 'Материалы', 'show(scrMaterials)') + '</div>';
+    else if (r.role === 'УМ') h += grp('Отчёты парка', tile('📊', 'Отчёт парка сегодня', "show(scrHtml,['Отчёт за сегодня','park_today'])", '', 0, 'Что сдал старший сегодня') + tile('📅', 'Отчёты за 7 дней', "show(scrHtml,['За 7 дней','park_week'])", '', 0, 'Неделя одним списком')) +
+      grp('Связь', tile('✉️', 'Написать арт-менеджеру', 'show(scrWrite)', '', 0, 'Вопрос или просьба') + tile('📚', 'Материалы', 'show(scrMaterials)', '', 0, 'Программы, сценарии, правила'));
     else if (r.role === 'БМ') h += homeBM(r);
     else h += homeAdmin(r);
     page('', h);
@@ -325,30 +357,38 @@ function home() {
 function homeAnim(r) {
   var h = '<div class="card"><div class="status"><div class="dot' + (r.open ? ' on' : '') + '"></div><div class="grow"><b>' + (r.open ? 'Смена открыта' : 'Смена закрыта') + '</b><div class="muted">' +
     (r.open ? 'с ' + esc(r.open.since.slice(-5)) + ', ' + esc(r.open.park) : r.shifts.length ? 'Ближайшая: ' + esc(r.shifts[0].label) + ', с ' + esc(r.shifts[0].time) : 'Смен в графике нет') + '</div></div></div>' +
-    (r.open ? '<button class="btn bad" onclick="closeShift()">Закрыть смену</button>' : '<button class="btn" onclick="show(scrOpen)">📷 Открыть смену</button>') + '</div>';
-  h += '<div class="card"><div class="muted">' + esc(r.month.name) + '</div><div class="row"><div><div class="big">' + esc(r.month.hours) + ' ч</div><div class="muted">смен: ' + r.month.shifts + '</div></div>' +
+    (r.open ? '<button class="btn bad" onclick="closeShift()">Закрыть смену</button>' : '<button class="btn" onclick="show(scrOpen)">Открыть смену</button>') + '</div>';
+  h += '<div class="card"><div class="muted">' + esc(r.month.name) + '</div><div class="row stats"><div><div class="big">' + esc(r.month.hours) + ' ч</div><div class="muted">смен: ' + r.month.shifts + '</div></div>' +
     '<div style="text-align:right"><div class="big">' + (r.month.rate ? money(r.month.sum) : '—') + '</div><div class="muted">' + (r.month.rate ? r.month.rate + ' ₸ в час' : 'ставка ещё не задана') + '</div></div></div></div>';
-  h += '<div class="sec">Разделы</div><div class="grid">' + tile('📅', 'Мой график', 'show(scrMyShifts)', r.swaps || '') + tile('💰', 'Зарплата', 'show(scrMyPay)') +
-    tile('🎓', 'Обучение', 'show(scrLearn)', r.learn.all ? r.learn.done + '/' + r.learn.all : '', r.learn.done === r.learn.all) +
-    tile('🗂', 'Афиши', 'show(scrAfisha)') + tile('📚', 'Материалы', 'show(scrMaterials)') + tile('🚨', 'Срочно', 'show(scrUrgent)') +
-    tile('🎂', 'Мои банкеты', 'show(scrBqMy)', r.bq && r.bq.my || '') + (r.poll ? tile('📋', 'Опрос', 'show(scrPoll)', '1') : '') + '</div>';
+  h += grp('Работа', tile('📅', 'Мой график', 'show(scrMyShifts)', r.swaps || '', 0, 'Смены, обмен, «не смогу выйти»') + tile('💰', 'Зарплата', 'show(scrMyPay)', '', 0, 'Часы и сумма за месяц') +
+    tile('🎂', 'Мои банкеты', 'show(scrBqMy)', r.bq && r.bq.my || '', 0, 'Куда вас назначили'));
+  h += feat('bokeh', 'Обучение', r.learn.all ? 'Пройдено ' + r.learn.done + ' из ' + r.learn.all : 'Материалы для новичков', 'show(scrLearn)');
+  h += grp('Парк', tile('🗂', 'Афиши', 'show(scrAfisha)', '', 0, 'Файл афиш на месяц') + tile('📚', 'Материалы', 'show(scrMaterials)', '', 0, 'Программы, сценарии, правила') +
+    (r.poll ? tile('📋', 'Опрос', 'show(scrPoll)', '1', 0, 'Анонимно, пара минут') : '') + tile('🚨', 'Срочно', 'show(scrUrgent)', '', 0, 'Сразу админам, с фото'));
   return h;
 }
 function homeSenior(r) {
-  return '<div class="sec">Разделы</div><div class="grid">' + tile('📝', 'Отчёт за день', 'show(scrReport)', r.reportDone ? '✓' : '', r.reportDone) +
-    tile('🟢', 'Кто на смене', 'show(scrNow)', r.now || '', true) + tile('🔔', 'Заявки аниматоров', 'show(scrApprovals)', r.pending || '') +
-    tile('🎂', 'Банкеты', "show(scrBqDay,['завтра'])", r.bq && r.bq.free ? r.bq.free : '') + tile('📅', 'График смен', 'show(scrGraph,[0])') + tile('🎭', 'Штат аниматоров', 'show(scrAnims,[])') + tile('⏱', 'Часы аниматоров', 'show(scrPay,[""])') +
-    tile('📦', 'Ревизия', 'show(scrRevision)') + tile('✅', 'Чек-лист', 'show(scrCheck)') + tile('🧰', 'Реквизит', 'show(scrProps)') +
-    tile('🗂', 'Афиши', 'show(scrAfisha)') + tile('✉️', 'Арт-менеджеру', 'show(scrWrite)') + tile('🚨', 'Срочно', 'show(scrUrgent)') +
-    tile('📚', 'Материалы', 'show(scrMaterials)') + tile('📍', r.place ? 'Место парка' : 'Задать место', 'show(scrPlace)', r.place ? '' : '!') + '</div>';
+  return grp('Смена сегодня', tile('📝', 'Отчёт за день', 'show(scrReport)', r.reportDone ? 'сдан' : '', r.reportDone, r.reportDone ? 'Отчёт уже отправлен' : 'Заполните до конца дня') +
+      tile('✅', 'Чек-лист', 'show(scrCheck)', '', 0, 'Открытие и порядок в парке') + tile('🟢', 'Кто на смене', 'show(scrNow)', r.now || '', true, 'Аниматоры в парке сейчас') +
+      tile('🔔', 'Заявки аниматоров', 'show(scrApprovals)', r.pending || '', 0, 'Замены и обмены сменами')) +
+    feat('balloons', 'Банкеты', r.bq && r.bq.free ? 'Ждут аниматоров: ' + r.bq.free : 'Назначить аниматоров на завтра', "show(scrBqDay,['завтра'])") +
+    grp('Команда', tile('📅', 'График смен', 'show(scrGraph,[0])', '', 0, 'Кто и когда работает') + tile('🎭', 'Штат аниматоров', 'show(scrAnims,[])', '', 0, 'Коды, ставки, контакты') +
+      tile('⏱', 'Часы аниматоров', 'show(scrPay,[""])', '', 0, 'Отработано за месяц')) +
+    grp('Парк', tile('📦', 'Ревизия', 'show(scrRevision)', '', 0, 'Реквизит и костюмы') + tile('🧰', 'Реквизит', 'show(scrProps)', '', 0, 'Заявка на покупку или ремонт') +
+      tile('🗂', 'Афиши', 'show(scrAfisha)', '', 0, 'Файл афиш на месяц') + tile('📍', r.place ? 'Место парка' : 'Задать место', 'show(scrPlace)', r.place ? '' : '!', 0, 'Для проверки открытия смены')) +
+    grp('Связь', tile('✉️', 'Арт-менеджеру', 'show(scrWrite)', '', 0, 'Вопрос или просьба') + tile('🚨', 'Срочно', 'show(scrUrgent)', '', 0, 'Сразу админам, с фото') +
+      tile('📚', 'Материалы', 'show(scrMaterials)', '', 0, 'Программы, сценарии, правила'));
 }
 function homeAdmin(r) {
-  return '<div class="card row stats"><div><div class="big">' + r.now + '</div><div class="muted">на смене сейчас</div></div><div><div class="big">' + r.missing + '</div><div class="muted">не сдали отчёт</div></div><div><div class="big">' + r.pending + '</div><div class="muted">ждут решения</div></div></div>' +
-    '<div class="sec">Разделы</div><div class="grid">' + tile('🏢', 'Парки', 'show(scrParks)') + tile('🟢', 'Кто на смене', 'show(scrNow)', r.now || '', true) + tile('🔔', 'Замены и обмены', 'show(scrApprovals)', r.pending || '') +
-    tile('💰', 'Зарплата', 'show(scrPay,[""])') + tile('📊', 'Сводка', "show(scrHtml,['Сводка','summary'])") + tile('⏳', 'Кто не сдал', "show(scrHtml,['Кто не сдал','missing'])", r.missing || '') +
-    tile('📈', 'KPI и афиши', "show(scrHtml,['KPI за 7 дней','kpi'])") + tile('👥', 'Сотрудники', 'show(scrStaff)') + tile('🔑', 'Новый код', 'show(scrNewCode)') +
-    tile('📢', 'Рассылка', 'show(scrBroadcast)') + tile('🗂', 'Файлы афиш', 'show(scrAfiFiles)') + tile('🧰', 'Заявки реквизита', 'show(scrReqs)', r.reqs || '') +
-    tile('🎂', 'Банкеты', 'show(scrBqAdmin)') + tile('📋', 'Итоги опроса', "show(scrHtml,['Опрос','poll_sum'])") + tile('📚', 'Материалы', 'show(scrMaterials)') + '</div>';
+  return '<div class="card row stats"><div><div class="big">' + r.now + '</div><div class="muted">на смене</div></div><div><div class="big">' + r.missing + '</div><div class="muted">без отчёта</div></div><div><div class="big">' + r.pending + '</div><div class="muted">ждут решения</div></div></div>' +
+    grp('Сегодня', tile('🟢', 'Кто на смене', 'show(scrNow)', r.now || '', true, 'По всем паркам') + tile('⏳', 'Кто не сдал', "show(scrHtml,['Кто не сдал','missing'])", r.missing || '', 0, 'Отчёты за сегодня') +
+      tile('🔔', 'Замены и обмены', 'show(scrApprovals)', r.pending || '', 0, 'Ждут вашего решения') + tile('📊', 'Сводка', "show(scrHtml,['Сводка','summary'])", '', 0, 'Все парки одним экраном')) +
+    grp('Команда', tile('🏢', 'Парки', 'show(scrParks)', '', 0, 'Отчёты, штат, график по парку') + tile('👥', 'Сотрудники', 'show(scrStaff)', '', 0, 'Старшие, УМ, админы') +
+      tile('🔑', 'Новый код', 'show(scrNewCode)', '', 0, 'Доступ для нового сотрудника') + tile('💰', 'Зарплата', 'show(scrPay,[""])', '', 0, 'Часы и суммы за месяц')) +
+    feat('balloons', 'Банкеты', 'Все парки, шаблоны БМ', 'show(scrBqAdmin)') +
+    grp('Контент и связь', tile('📢', 'Рассылка', 'show(scrBroadcast)', '', 0, 'Старшим, аниматорам или всем') + tile('🗂', 'Файлы афиш', 'show(scrAfiFiles)', '', 0, 'Загрузить и разослать по паркам') +
+      tile('📈', 'KPI и афиши', "show(scrHtml,['KPI за 7 дней','kpi'])", '', 0, 'Показатели за 7 дней') + tile('📋', 'Итоги опроса', "show(scrHtml,['Опрос','poll_sum'])", '', 0, 'Анонимные ответы аниматоров')) +
+    grp('Хозяйство', tile('🧰', 'Заявки реквизита', 'show(scrReqs)', r.reqs || '', 0, 'В работе и новые') + tile('📚', 'Материалы', 'show(scrMaterials)', '', 0, 'Программы, сценарии, правила'));
 }
 function scrHtml(title, apiName, params) { htmlScreen(title, apiName, params); }
 
@@ -833,11 +873,12 @@ function scrBqAdmin() {
 }
 function homeBM(r) {
   var b = r.bq || {};
-  return (b.tplOk === false ? '<div class="card click" onclick="show(scrBqTpl)"><b>📋 Проверьте шаблон банкетов</b><div class="muted">Я собрал черновик: пакеты, цены, программы. Поправьте то, что отличается.</div></div>' : '') +
+  return (b.tplOk === false ? '<div class="card click warnc" onclick="show(scrBqTpl)"><b>Проверьте шаблон банкетов</b><div class="muted">Я собрал черновик: пакеты, цены, программы. Поправьте то, что отличается.</div></div>' : '') +
     '<div class="card row stats"><div><div class="big">' + (b.today || 0) + '</div><div class="muted">банкетов сегодня</div></div><div><div class="big">' + (b.tomorrow || 0) + '</div><div class="muted">на завтра</div></div></div>' +
-    '<div class="sec">Разделы</div><div class="grid">' + tile('🎂', 'Банкеты на завтра', "show(scrBqDay,['завтра'])", b.tomorrow || '') + tile('➕', 'Новый банкет', "show(scrBqNew,['завтра'])") +
-    tile('📅', 'Банкеты сегодня', "show(scrBqDay,['сегодня'])", b.today || '') + tile('📋', 'Мой шаблон', 'show(scrBqTpl)', b.tplOk === false ? '!' : '') +
-    tile('✉️', 'Арт-менеджеру', 'show(scrWrite)') + tile('📚', 'Материалы', 'show(scrMaterials)') + '</div>';
+    feat('balloons', 'Банкеты на завтра', b.tomorrow ? 'Записано: ' + b.tomorrow : 'Пока пусто, добавьте первый', "show(scrBqDay,['завтра'])") +
+    grp('Банкеты', tile('➕', 'Новый банкет', "show(scrBqNew,['завтра'])", '', 0, 'Вставьте строку или заполните по пунктам') + tile('📅', 'Банкеты сегодня', "show(scrBqDay,['сегодня'])", b.today || '', 0, 'Тайминг и аниматоры') +
+      tile('📋', 'Мой шаблон', 'show(scrBqTpl)', b.tplOk === false ? '!' : '', 0, 'Пакеты, цены, программы')) +
+    grp('Связь', tile('✉️', 'Арт-менеджеру', 'show(scrWrite)', '', 0, 'Вопрос или просьба') + tile('📚', 'Материалы', 'show(scrMaterials)', '', 0, 'Программы, сценарии, правила'));
 }
 function scrNewCode() {
   page('Новый код', '<div class="card"><label>Роль</label>' + chips('nrole', [['s', 'Старший'], ['u', 'УМ'], ['b', 'Банкетный менеджер'], ['a', 'Админ']], 's') + '<label>Парк (для старшего, УМ и банкетного менеджера)</label>' + parkOpts('npark') +
@@ -883,7 +924,7 @@ function scrReqs() {
 function reqSet(id, to) { api('req_set', { id: id, to: to }).then(function (r) { done(r); reload(); }); }
 
 // ---------- старт ----------
-if (!tg || !tg.initData) { $app.innerHTML = '<div class="hero">' + SMILE + '<div class="brand">My Kids</div><h1>Команда<br><span>парков!</span></h1>' + BRUSH + '<p>Откройте приложение из бота в Telegram: кнопка «Приложение» рядом с полем ввода.</p></div>'; }
+if (!tg || !tg.initData) { $app.innerHTML = hero('', 'Команда парков', 'My Kids', 'Откройте приложение из бота в Telegram: кнопка «Приложение» рядом с полем ввода.'); }
 else show(home);
 </script>
 </body>
