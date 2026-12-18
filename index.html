@@ -325,7 +325,7 @@ function tabsFor(r) {
   if (r.role === 'старший') return [h, ['edit', 'Отчёт', scrReport, []], ['cal', 'График', scrGraph, [0]], ['book', 'Материалы', scrMaterials, []], ['alert', 'Срочно', scrUrgent, []]];
   if (r.role === 'БМ') return [h, ['cake', 'Завтра', scrBqDay, ['завтра']], ['plus', 'Новый', scrBqNew, ['завтра']], ['clip', 'Шаблон', scrBqTpl, []], ['book', 'Материалы', scrMaterials, []]];
   if (r.role === 'УМ') return [h, ['chart', 'Сегодня', scrHtml, ['Отчёт за сегодня', 'park_today']], ['cal', '7 дней', scrHtml, ['За 7 дней', 'park_week']], ['book', 'Материалы', scrMaterials, []]];
-  return [h, ['park', 'Парки', scrParks, []], ['online', 'На смене', scrNow, []], ['wallet', 'Зарплата', scrPay, ['']], ['mega', 'Рассылка', scrBroadcast, []]];
+  return [h, ['park', 'Парки', scrParks, []], ['online', 'На смене', scrNow, []], ['cart', 'Бюджеты', scrBud, []], ['mega', 'Рассылка', scrBroadcast, []]];
 }
 function drawTabs() {
   var el = document.getElementById('tabs');
