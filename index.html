@@ -114,6 +114,9 @@ th{color:var(--hint);font-weight:500;font-size:12px}
 <body>
 <div id="app"></div>
 <script>
+// Пауза: пока true, приложение ничего не запрашивает у сервера
+var MK_PAUSED = true;
+if (MK_PAUSED) { document.getElementById('app').innerHTML = '<div style="padding:48px 24px;text-align:center;font-family:-apple-system,system-ui,sans-serif;color:#eee"><div style="font-size:44px">⏸</div><h2 style="margin:16px 0 8px">Приложение временно не работает</h2><p style="color:#999">Мы сообщим, когда оно снова заработает.</p></div>'; document.body.style.background = '#111'; try { Telegram.WebApp.ready(); } catch (e) {} throw new Error('paused'); }
 // Адрес сервера (веб-приложение Apps Script бота)
 var API = 'https://script.google.com/macros/s/AKfycby-BRdaA6EsMN-N_9EDUDfEjaDjIOzdGvCJprmT7c8m2zCiJzCMBWMCJL-1GdgWFVIz/exec';
 var tg = window.Telegram && Telegram.WebApp; if (tg) { tg.ready(); tg.expand(); try { tg.setHeaderColor('#0b0b0c'); tg.setBackgroundColor('#0b0b0c'); if (tg.setBottomBarColor) tg.setBottomBarColor('#0c0c0c'); } catch (e) {} }
